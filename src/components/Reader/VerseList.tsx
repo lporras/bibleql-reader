@@ -1,7 +1,6 @@
-import { StudyDisclosure } from "./StudyDisclosure";
 import { useAppState } from "../../state/AppStateContext";
 import { STR } from "../../data/strings";
-import { StudyNoteButton } from "./StudyNoteButton";
+import { StudyPopover } from "./StudyPopover";
 import { useEffect, useLayoutEffect, useRef, useState, type JSX, type KeyboardEvent, type MouseEvent } from "react";
 import type { ColumnVerse } from "./ReaderColumn";
 import { VerseActions } from "./VerseActions";
@@ -114,12 +113,8 @@ export function VerseList({
       setAnchor((prev) => (prev && prev.top === next.top && prev.above === next.above ? prev : next));
     }
     place();
-    wrap.addEventListener("toggle", place, true);
     scroller?.addEventListener("scroll", place, { passive: true });
-    return () => {
-      wrap.removeEventListener("toggle", place, true);
-      scroller?.removeEventListener("scroll", place);
-    };
+    return () => scroller?.removeEventListener("scroll", place);
   }, [selectedKey, verses, marking]);
 
   // Clicking anywhere on the verse toggles it — no separate checkbox. A
@@ -156,7 +151,13 @@ export function VerseList({
   return (
     <div ref={wrapRef} className={styles.wrap}>
       {introductionHtml?.trim() && (
-        <StudyDisclosure key={introductionHtml} label={t.bookIntroduction} html={introductionHtml} />
+        <StudyPopover
+          introduction
+          key={introductionHtml}
+          label={t.bookIntroduction}
+          closeLabel={t.close}
+          html={introductionHtml}
+        />
       )}
       {verses.map((v) => {
         const verseSelected = isSelected?.(v.n) ?? false;
@@ -215,7 +216,7 @@ export function VerseList({
               </button>
             )}
             {v.studyNoteHtml?.trim() && (
-              <StudyNoteButton
+              <StudyPopover
                 key={v.studyNoteHtml}
                 label={`${t.studyNote} · ${v.n}`}
                 closeLabel={t.close}

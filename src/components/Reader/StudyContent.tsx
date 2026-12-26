@@ -1,5 +1,4 @@
-import { createElement, useMemo, useState, type ReactNode } from "react";
-import styles from "./VerseList.module.scss";
+import { createElement, useMemo, type ReactNode } from "react";
 
 const tags = new Set(["p", "h2", "h3", "bdi", "em", "i", "li", "ul", "strong", "ol", "b", "span", "br"]);
 
@@ -24,14 +23,4 @@ export function StudyContent({ html }: { html: string }) {
     template.innerHTML = html;
     return renderChildren(template.content);
   }, [html]);
-}
-
-export function StudyDisclosure({ label, html }: { label: string; html: string }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <details className={styles.study} onToggle={(event) => setOpen(event.currentTarget.open)}>
-      <summary>{label}</summary>
-      {open && <StudyContent html={html} />}
-    </details>
-  );
 }

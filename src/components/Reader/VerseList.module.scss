@@ -170,30 +170,27 @@
   }
 }
 
-.study {
-  margin: 0 0 1em;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
+.introButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  margin-bottom: 1em;
+  padding: 0 12px;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  color: var(--accent-deep);
+  background: transparent;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
 
-  summary {
-    cursor: pointer;
-    color: var(--accent-deep);
-    font-size: 0.875rem;
-    font-weight: 600;
+  &:hover, &[aria-expanded="true"] {
+    background: var(--sel);
   }
 
-  &[open] {
-    border-inline-start: 2px solid var(--accent);
-    padding-inline: 1em;
-  }
-
-  h2, h3 {
-    font-size: 1.05em;
-    margin: 1em 0 0.25em;
-  }
-
-  p {
-    margin: 0.5em 0;
+  @media (pointer: coarse) {
+    min-height: $touch-target;
   }
 }
 
@@ -225,7 +222,7 @@
   left: 0;
   box-sizing: border-box;
   width: min(25rem, 100vw - 24px);
-  max-height: min(30rem, 45dvh);
+  max-height: min(30rem, 45dvh, var(--available-height, 100dvh));
   overflow-y: auto;
   overscroll-behavior: contain;
   margin: 0;
@@ -236,6 +233,23 @@
   border-radius: 12px;
   box-shadow: var(--shadow-lg);
   font-size: 1rem;
+
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+
+  &[data-introduction="true"] {
+    width: min(34rem, 100vw - 24px);
+    max-height: min(42rem, 70dvh, var(--available-height, 100dvh));
+  }
+
+  h2, h3 {
+    font-size: 1.05em;
+    margin: 1em 0 0.25em;
+  }
+
+  p {
+    margin: 0.5em 0;
+  }
 
   header {
     position: sticky;

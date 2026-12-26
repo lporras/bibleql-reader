@@ -3,10 +3,11 @@ import { launchApp, bibleqlRequests } from "./helpers";
 
 test("opens formatted publisher material without selecting a verse or importing active HTML", async ({ page }) => {
   await launchApp(page, "#/read/GEN/1/ai");
-  const summaries = page.locator("details > summary");
-  await expect(summaries).toHaveCount(1);
-  await summaries.first().click();
-  await expect(page.getByText("About Genesis")).toBeVisible();
+  const intro = page.getByRole("button", { name: /Book introduction|Introducción al libro/ });
+  await intro.click();
+  await expect(page.getByRole("dialog")).toContainText("About Genesis");
+  await page.keyboard.press("Escape");
+  await expect(intro).toBeFocused();
   const button = page.locator('p[data-verse] button[aria-haspopup="dialog"]');
   await button.click();
   await expect(page.locator("[role=dialog] strong")).toHaveText("Study text");

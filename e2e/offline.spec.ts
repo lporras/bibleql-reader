@@ -216,13 +216,18 @@ test("shows publisher material from a local passage", async ({ page }) => {
     offline_list: [INSTALLED_WEB],
     offline_passage: {
       ...OFFLINE_JOHN_3,
-      introductionHtml: "<h2>About John</h2>",
+      introductionHtml: "<h2>About John</h2>" + "<p>Long introduction</p>".repeat(60),
       verses: [{ ...OFFLINE_JOHN_3.verses[0], studyNoteHtml: "<p>Local note</p>" }]
     }
   });
-  const summaries = page.locator("details > summary");
-  await summaries.first().click();
-  await expect(page.getByText("About John")).toBeVisible();
+  const intro = page.getByRole("button", { name: /Book introduction|Introducción al libro/ });
+  await intro.click();
+  await expect(page.getByRole("dialog")).toContainText("About John");
+  const panel = page.getByRole("dialog");
+  await expect(panel).toBeInViewport({ ratio: 1 });
+  expect(await panel.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(intro).toBeFocused();
   const button = page.locator('p[data-verse] button[aria-haspopup="dialog"]');
   await button.click();
   await expect(page.getByText("Local note")).toBeVisible();

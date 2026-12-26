@@ -1,17 +1,18 @@
-import { autoUpdate, computePosition, flip, hide, offset, shift } from "@floating-ui/dom";
+import { autoUpdate, computePosition, flip, hide, offset, shift, size } from "@floating-ui/dom";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { BookOpenIcon, CloseIcon } from "../icons";
-import { StudyContent } from "./StudyDisclosure";
+import { StudyContent } from "./StudyContent";
 import styles from "./VerseList.module.scss";
 
 interface Props {
+  introduction?: boolean;
   label: string;
   closeLabel: string;
   html: string;
 }
 
-export function StudyNoteButton({ label, closeLabel, html }: Props) {
+export function StudyPopover({ introduction = false, label, closeLabel, html }: Props) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -36,7 +37,19 @@ export function StudyNoteButton({ label, closeLabel, html }: Props) {
     const stop = autoUpdate(button, note, async () => {
       const { x, y, middlewareData } = await computePosition(button, note, {
         strategy: "fixed",
-        middleware: [offset(8), flip({ padding: 12 }), shift({ padding: 12 }), hide()]
+        placement: introduction ? "bottom-start" : "bottom",
+        middleware: [
+          offset(8),
+          flip({ padding: 12 }),
+          shift({ padding: 12 }),
+          size({
+            padding: 12,
+            apply({ availableHeight }) {
+              note.style.setProperty("--available-height", `${Math.max(0, availableHeight)}px`);
+            }
+          }),
+          hide()
+        ]
       });
       if (panel.current !== note) return;
       if (middlewareData.hide?.referenceHidden) {
@@ -51,14 +64,14 @@ export function StudyNoteButton({ label, closeLabel, html }: Props) {
       document.removeEventListener("pointerdown", dismiss, true);
       document.removeEventListener("focusin", dismiss, true);
     };
-  }, [open]);
+  }, [open, introduction]);
 
   return (
     <>
       <button
         ref={trigger}
         type="button"
-        className={`${styles.verseSpeak} ${styles.studyButton}`}
+        className={introduction ? styles.introButton : `${styles.verseSpeak} ${styles.studyButton}`}
         aria-label={label}
         title={label}
         aria-haspopup="dialog"
@@ -69,13 +82,15 @@ export function StudyNoteButton({ label, closeLabel, html }: Props) {
           setOpen(!open);
         }}
       >
-        <BookOpenIcon size={14} />
+        <BookOpenIcon size={introduction ? 16 : 14} />
+        {introduction && label}
       </button>
       {open && createPortal(
         <div
           ref={panel}
           id={id}
-          className={`${styles.study} ${styles.studyPanel}`}
+          className={styles.studyPanel}
+          data-introduction={introduction}
           role="dialog"
           aria-label={label}
           tabIndex={-1}
