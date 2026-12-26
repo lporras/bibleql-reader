@@ -48,3 +48,13 @@ test("opens the note for the selected translation in compare mode", async ({ pag
   await buttons.first().click();
   await expect(note).toContainText("Study text");
 });
+
+test("follows a study reference in the current translation and highlights the whole range", async ({ page }) => {
+  await launchApp(page, "#/read/GEN/1/ai");
+  await page.locator('p[data-verse] button[aria-haspopup="dialog"]').click();
+  await page.getByRole("link", { name: "Deuteronomio 3:18–20" }).click();
+  await expect(page).toHaveURL(/#\/read\/DEU\/3\/ai\?from=18&to=20$/);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.locator('p[data-hl="on"]')).toHaveCount(3);
+  await expect(page.locator('p[data-verse="17"]')).toHaveAttribute("data-hl", "off");
+});

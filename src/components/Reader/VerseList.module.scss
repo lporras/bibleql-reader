@@ -242,6 +242,12 @@
     max-height: min(42rem, 70dvh, var(--available-height, 100dvh));
   }
 
+  a {
+    color: var(--accent-deep);
+    text-decoration: underline;
+    text-underline-offset: 0.16em;
+  }
+
   h2, h3 {
     font-size: 1.05em;
     margin: 1em 0 0.25em;

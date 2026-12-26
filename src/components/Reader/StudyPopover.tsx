@@ -1,5 +1,5 @@
 import { autoUpdate, computePosition, flip, hide, offset, shift, size } from "@floating-ui/dom";
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { BookOpenIcon, CloseIcon } from "../icons";
 import { StudyContent } from "./StudyContent";
@@ -18,10 +18,10 @@ export function StudyPopover({ introduction = false, label, closeLabel, html }: 
   const panel = useRef<HTMLDivElement>(null);
   const id = useId();
 
-  function close() {
+  const close = useCallback(() => {
     setOpen(false);
     trigger.current?.focus({ preventScroll: true });
-  }
+  }, []);
 
   useLayoutEffect(() => {
     const button = trigger.current;
@@ -106,7 +106,7 @@ export function StudyPopover({ introduction = false, label, closeLabel, html }: 
             {label}
             <button type="button" onClick={close} aria-label={closeLabel}><CloseIcon /></button>
           </header>
-          <StudyContent html={html} />
+          <StudyContent html={html} onFollow={close} />
         </div>,
         document.body
       )}

@@ -217,7 +217,7 @@ test("shows publisher material from a local passage", async ({ page }) => {
     offline_passage: {
       ...OFFLINE_JOHN_3,
       introductionHtml: "<h2>About John</h2>" + "<p>Long introduction</p>".repeat(60),
-      verses: [{ ...OFFLINE_JOHN_3.verses[0], studyNoteHtml: "<p>Local note</p>" }]
+      verses: [{ ...OFFLINE_JOHN_3.verses[0], studyNoteHtml: "<p>Local note</p><p>Juan 4:5</p>" }]
     }
   });
   const intro = page.getByRole("button", { name: /Book introduction|Introducción al libro/ });
@@ -231,4 +231,10 @@ test("shows publisher material from a local passage", async ({ page }) => {
   const button = page.locator('p[data-verse] button[aria-haspopup="dialog"]');
   await button.click();
   await expect(page.getByText("Local note")).toBeVisible();
+  await page.context().setOffline(true);
+  await page.getByRole("link", { name: "Juan 4:5" }).click();
+  await expect(page).toHaveURL(/#\/read\/JHN\/4\/ai\?from=5&to=5$/);
+  await expect.poll(async () =>
+    (await tauriCalls(page)).some((call) => call.cmd === "offline_passage" && call.args.chapter === 4)
+  ).toBe(true);
 });

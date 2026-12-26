@@ -34,12 +34,23 @@
       "translationNote": "Public Domain",
       "verses": [{ "verse": 1, "text": "En el principio", "studyNoteHtml": "<p>Nota en español</p>" }]
     },
+    "eng-web|Deuteronomy 3": {
+      "reference": "Deuteronomy 3",
+      "translationName": "World English Bible",
+      "translationNote": "Public Domain",
+      "verses": [
+        { "verse": 17, "text": "Before" },
+        { "verse": 18, "text": "First" },
+        { "verse": 19, "text": "Middle" },
+        { "verse": 20, "text": "Last" }
+      ]
+    },
     "eng-web|Genesis 1": {
       "reference": "Genesis 1",
       "translationName": "World English Bible",
       "translationNote": "Public Domain",
       "verses": [
-        { "verse": 1, "text": "In the beginning", "studyNoteHtml": "<p onclick='alert(1)'><strong>Study text</strong><img src='bad'></p>" },
+        { "verse": 1, "text": "In the beginning", "studyNoteHtml": "<p onclick='alert(1)'><strong>Study text</strong> Deuteronomio 3:18–20 contiene el acuerdo.<img src='bad'></p>" },
         { "verse": 2, "text": "The earth", "studyNoteHtml": null }
       ]
     },
