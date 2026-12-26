@@ -39,7 +39,7 @@
     "ai": "7.0.97",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "react-router-dom": "7.18.3",
+    "react-router-dom": "7.18.5",
     "zod": "4.6.6"
   },
   "devDependencies": {
