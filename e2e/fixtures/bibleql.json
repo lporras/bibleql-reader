@@ -24,7 +24,19 @@
       "offlinePackage": null
     }
   ],
+  "introductions": {
+    "eng-web": [{ "bookId": "GEN", "introductionHtml": "<h2>About Genesis</h2>" }]
+  },
   "passages": {
+    "eng-web|Genesis 1": {
+      "reference": "Genesis 1",
+      "translationName": "World English Bible",
+      "translationNote": "Public Domain",
+      "verses": [
+        { "verse": 1, "text": "In the beginning", "studyNoteHtml": "<p onclick='alert(1)'><strong>Study text</strong><img src='bad'></p>" },
+        { "verse": 2, "text": "The earth", "studyNoteHtml": null }
+      ]
+    },
     "eng-web|John 3": {
       "reference": "John 3",
       "translationName": "World English Bible",

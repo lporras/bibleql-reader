@@ -210,3 +210,19 @@ test.describe("Offline translations", () => {
     await expect(page.getByRole("button", { name: labelPattern("Download for offline", "Descargar para usar") })).toHaveCount(0);
   });
 });
+
+test("shows publisher material from a local passage", async ({ page }) => {
+  await launchApp(page, "#/read/JHN/3/ai", {
+    offline_list: [INSTALLED_WEB],
+    offline_passage: {
+      ...OFFLINE_JOHN_3,
+      introductionHtml: "<h2>About John</h2>",
+      verses: [{ ...OFFLINE_JOHN_3.verses[0], studyNoteHtml: "<p>Local note</p>" }]
+    }
+  });
+  const summaries = page.locator("details > summary");
+  await summaries.first().click();
+  await expect(page.getByText("About John")).toBeVisible();
+  await summaries.last().click();
+  await expect(page.getByText("Local note")).toBeVisible();
+});

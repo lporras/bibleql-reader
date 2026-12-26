@@ -123,6 +123,8 @@ export interface StringsShape {
   stop: string;
   listenVerse: string;
   selectedCount: string;
+  bookIntroduction: string;
+  studyNote: string;
   createImage: string;
   clearSelection: string;
   addScripture: string;
@@ -412,6 +414,8 @@ export const STR: Record<Locale, StringsShape> = {
     stop: "Stop",
     listenVerse: "Listen to verse",
     selectedCount: "%n selected",
+    bookIntroduction: "Book introduction",
+    studyNote: "Study note",
     createImage: "Create Image",
     clearSelection: "Clear",
     addScripture: "Add Scripture",
@@ -699,6 +703,8 @@ export const STR: Record<Locale, StringsShape> = {
     stop: "Detener",
     listenVerse: "Escuchar versículo",
     selectedCount: "%n seleccionado(s)",
+    bookIntroduction: "Introducción al libro",
+    studyNote: "Nota de estudio",
     createImage: "Crear imagen",
     clearSelection: "Borrar",
     addScripture: "Agregar Escritura",

@@ -1,6 +1,7 @@
 export const queryKeys = {
   installation: () => ["installation"] as const,
   translations: () => ["translations"] as const,
+  introductions: (translationId: string) => ["introductions", translationId] as const,
   passage: (translationId: string, bookId: string, chapter: number) =>
     ["passage", translationId, bookId, chapter] as const,
   concordanceSupport: (translationId: string) => ["concordance-support", translationId] as const,

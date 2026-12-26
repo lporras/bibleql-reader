@@ -169,3 +169,30 @@
     }
   }
 }
+
+.study {
+  margin: 0 0 1em;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+
+  summary {
+    cursor: pointer;
+    color: var(--accent-deep);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  &[open] {
+    border-inline-start: 2px solid var(--accent);
+    padding-inline: 1em;
+  }
+
+  h2, h3 {
+    font-size: 1.05em;
+    margin: 1em 0 0.25em;
+  }
+
+  p {
+    margin: 0.5em 0;
+  }
+}

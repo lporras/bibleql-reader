@@ -12,7 +12,7 @@ interface PassageResponse {
 }
 
 const QUERY =
-  "query($t:String!,$r:String!){ passage(translation:$t, reference:$r){ reference translationName translationNote verses { verse text } } }";
+  "query($t:String!,$r:String!){ passage(translation:$t, reference:$r){ reference translationName translationNote verses { verse text studyNoteHtml } } }";
 
 async function fetchPassage(translationId: string, reference: string): Promise<PassageResult> {
   const data = await gqlRequest<PassageResponse>(QUERY, { t: translationId, r: reference });
@@ -53,4 +53,27 @@ export function usePassage(
     staleTime: 5 * 60_000,
     placeholderData: keepPreviousData
   });
+}
+
+// BibleQL exposes introductions as a single index for the whole translation.
+// Cache it independently so chapter navigation doesn't download it again.
+export function useIntroduction(translationId: string, bookId: string, passage: UseQueryResult<PassageResult>) {
+  const offline = useOfflineSource(translationId);
+  const index = useQuery({
+    queryKey: queryKeys.introductions(translationId),
+    enabled: offline.ready && !offline.local && passage.isSuccess && !passage.isPlaceholderData,
+    staleTime: Infinity,
+    queryFn: async () => {
+      if (offline.isLocalNow()) return [];
+      const data = await gqlRequest<{ bibleIndex: { bookId: string; introductionHtml: string | null }[] }>(
+        "query($t:String!){ bibleIndex(translation:$t){ bookId introductionHtml } }",
+        { t: translationId }
+      );
+      return data.bibleIndex;
+    }
+  });
+  if (passage.isPlaceholderData || !passage.data) return null;
+  return offline.local
+    ? passage.data.introductionHtml
+    : index.data?.find((book) => book.bookId === bookId)?.introductionHtml;
 }

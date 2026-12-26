@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type JSX } from "rea
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useAppState } from "../../state/AppStateContext";
 import { chapterMarks, useAnnotations } from "../../state/AnnotationsContext";
-import { usePassage } from "../../queries/usePassage";
+import { useIntroduction, usePassage } from "../../queries/usePassage";
 import { useOfflineInstalled } from "../../queries/useOfflineInstalled";
 import { useInstallation } from "../../queries/useInstallation";
 import { useFocusVerse } from "../../hooks/useFocusVerse";
@@ -50,6 +50,9 @@ export function ReaderPane({ compareEff, nav }: ReaderPaneProps): JSX.Element {
   const passageA = usePassage("a", state.transA, bookId, chapter);
   const passageB = usePassage("b", state.transB, bookId, chapter, state.compare);
 
+  const introA = useIntroduction(state.transA, bookId, passageA);
+  const introB = useIntroduction(state.transB, bookId, passageB);
+
   const colA: ColumnView = useMemo(() => {
     if (noKey) {
       return {
@@ -63,6 +66,7 @@ export function ReaderPane({ compareEff, nav }: ReaderPaneProps): JSX.Element {
     const verses = (passageA.data?.verses ?? []).map((v) => ({
       n: v.verse,
       text: v.text,
+      studyNoteHtml: v.studyNoteHtml,
       hl:
         fromVerse !== null && v.verse >= fromVerse && v.verse <= (toVerse ?? fromVerse)
           ? ("on" as const)
@@ -84,6 +88,7 @@ export function ReaderPane({ compareEff, nav }: ReaderPaneProps): JSX.Element {
     const verses = (passageB.data?.verses ?? []).map((v) => ({
       n: v.verse,
       text: v.text,
+      studyNoteHtml: v.studyNoteHtml,
       hl:
         fromVerse !== null && v.verse >= fromVerse && v.verse <= (toVerse ?? fromVerse)
           ? ("on" as const)
@@ -252,6 +257,7 @@ export function ReaderPane({ compareEff, nav }: ReaderPaneProps): JSX.Element {
         <div className={styles.columns}>
           <ReaderColumn
             column={colA}
+            introductionHtml={introA}
             marking={marking}
             onSpeakVerse={speakVerse}
             speakLabel={t.listenVerse}
@@ -263,6 +269,7 @@ export function ReaderPane({ compareEff, nav }: ReaderPaneProps): JSX.Element {
           {compareEff && (
             <ReaderColumn
               column={colB}
+              introductionHtml={introB}
               marking={marking}
               bordered
               onSpeakVerse={speakVerse}
