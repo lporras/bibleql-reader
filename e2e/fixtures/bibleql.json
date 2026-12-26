@@ -28,6 +28,12 @@
     "eng-web": [{ "bookId": "GEN", "introductionHtml": "<h2>About Genesis</h2>" }]
   },
   "passages": {
+    "spa-rv1909|Génesis 1": {
+      "reference": "Génesis 1",
+      "translationName": "Reina Valera 1909",
+      "translationNote": "Public Domain",
+      "verses": [{ "verse": 1, "text": "En el principio", "studyNoteHtml": "<p>Nota en español</p>" }]
+    },
     "eng-web|Genesis 1": {
       "reference": "Genesis 1",
       "translationName": "World English Bible",

@@ -196,3 +196,68 @@
     margin: 0.5em 0;
   }
 }
+
+.studyButton {
+  margin-left: 2px;
+  color: var(--accent-deep);
+}
+
+.verse .studyButton[aria-expanded="true"] {
+  background: var(--sel);
+  opacity: 1;
+}
+
+@media (pointer: coarse) {
+  .verseSpeak:has(+ .studyButton),
+  .studyButton {
+    width: 34px;
+
+    &::after {
+      width: 34px;
+    }
+  }
+}
+
+.studyPanel {
+  position: fixed;
+  z-index: 30;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  width: min(25rem, 100vw - 24px);
+  max-height: min(30rem, 45dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 0 18px 12px;
+  background: var(--raise);
+  color: var(--ink);
+  border: 1px solid var(--hair);
+  border-radius: 12px;
+  box-shadow: var(--shadow-lg);
+  font-size: 1rem;
+
+  header {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--raise);
+    border-bottom: 1px solid var(--hair);
+    color: var(--accent-deep);
+    font-size: 0.875rem;
+    font-weight: 600;
+
+    button {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      background: none;
+      border: 0;
+      color: var(--ink);
+      cursor: pointer;
+    }
+  }
+}

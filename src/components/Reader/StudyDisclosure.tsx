@@ -8,7 +8,7 @@ const tags = new Set(["p", "h2", "h3", "bdi", "em", "i", "li", "ul", "strong", "
 function renderChildren(parent: ParentNode): ReactNode {
   return Array.from(parent.childNodes, (node, key) => {
     if (node.nodeType === Node.TEXT_NODE) return node.textContent;
-    if (!(node.nodeType === Node.ELEMENT_NODE)) return null;
+    if (node.nodeType !== Node.ELEMENT_NODE) return null;
     const element = node as Element;
     const tag = element.localName;
     if (tag === "script" || tag === "style") return null;
@@ -18,19 +18,20 @@ function renderChildren(parent: ParentNode): ReactNode {
   });
 }
 
-export function StudyDisclosure({ label, html }: { label: string; html: string }) {
-  const [open, setOpen] = useState(false);
-  const content = useMemo(() => {
-    if (!open) return null;
+export function StudyContent({ html }: { html: string }) {
+  return useMemo(() => {
     const template = document.createElement("template");
     template.innerHTML = html;
     return renderChildren(template.content);
-  }, [open, html]);
+  }, [html]);
+}
 
+export function StudyDisclosure({ label, html }: { label: string; html: string }) {
+  const [open, setOpen] = useState(false);
   return (
     <details className={styles.study} onToggle={(event) => setOpen(event.currentTarget.open)}>
       <summary>{label}</summary>
-      {content}
+      {open && <StudyContent html={html} />}
     </details>
   );
 }

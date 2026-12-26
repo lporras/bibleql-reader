@@ -1,7 +1,8 @@
 import { StudyDisclosure } from "./StudyDisclosure";
 import { useAppState } from "../../state/AppStateContext";
 import { STR } from "../../data/strings";
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type JSX, type KeyboardEvent, type MouseEvent } from "react";
+import { StudyNoteButton } from "./StudyNoteButton";
+import { useEffect, useLayoutEffect, useRef, useState, type JSX, type KeyboardEvent, type MouseEvent } from "react";
 import type { ColumnVerse } from "./ReaderColumn";
 import { VerseActions } from "./VerseActions";
 import { NoteIcon, SpeakIcon, StarIcon } from "../icons";
@@ -161,63 +162,67 @@ export function VerseList({
         const verseSelected = isSelected?.(v.n) ?? false;
         const mark = marking?.marks.get(v.n);
         return (
-          <Fragment key={v.n}>
-            <p
-              data-verse={v.n}
-              data-hl={v.hl}
-              data-sel={verseSelected ? "on" : "off"}
-              data-mark={mark?.color ?? undefined}
-              className={
-                onToggleSelect
-                  ? `${styles.verse} ${styles.selectable}${v.n === speakingVerse ? ` ${styles.speaking}` : ""}`
-                  : `${styles.verse}${v.n === speakingVerse ? ` ${styles.speaking}` : ""}`
-              }
-              tabIndex={onToggleSelect ? 0 : undefined}
-              role={onToggleSelect ? "checkbox" : undefined}
-              aria-checked={onToggleSelect ? verseSelected : undefined}
-              aria-label={onToggleSelect && selectLabel ? `${selectLabel} ${v.n}` : undefined}
-              onClick={onToggleSelect ? (event) => handleVerseClick(event, v.n) : undefined}
-              onKeyDown={onToggleSelect ? (event) => handleVerseKeyDown(event, v.n) : undefined}
-            >
-              <sup className={styles.verseNumber}>{v.n}</sup>
-              {v.text}
-              {mark?.favorite && (
-                <span className={styles.favoriteBadge} aria-hidden="true">
-                  <StarIcon size={13} filled />
-                </span>
-              )}
-              {mark?.note && marking && (
-                <button
-                  type="button"
-                  className={styles.noteBadge}
-                  title={mark.note}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    marking.onEditNote(v.n);
-                  }}
-                >
-                  <NoteIcon size={13} />
-                </button>
-              )}
-              {onSpeakVerse && (
-                <button
-                  type="button"
-                  className={styles.verseSpeak}
-                  title={speakLabel}
-                  aria-label={speakLabel ? `${speakLabel} ${v.n}` : undefined}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    onSpeakVerse(v.n, v.text);
-                  }}
-                >
-                  <SpeakIcon size={12} />
-                </button>
-              )}
-            </p>
-            {v.studyNoteHtml?.trim() && (
-              <StudyDisclosure key={v.studyNoteHtml} label={`${t.studyNote} · ${v.n}`} html={v.studyNoteHtml} />
+          <p
+            key={v.n}
+            data-verse={v.n}
+            data-hl={v.hl}
+            data-sel={verseSelected ? "on" : "off"}
+            data-mark={mark?.color ?? undefined}
+            className={
+              onToggleSelect
+                ? `${styles.verse} ${styles.selectable}${v.n === speakingVerse ? ` ${styles.speaking}` : ""}`
+                : `${styles.verse}${v.n === speakingVerse ? ` ${styles.speaking}` : ""}`
+            }
+            tabIndex={onToggleSelect ? 0 : undefined}
+            role={onToggleSelect ? "checkbox" : undefined}
+            aria-checked={onToggleSelect ? verseSelected : undefined}
+            aria-label={onToggleSelect && selectLabel ? `${selectLabel} ${v.n}` : undefined}
+            onClick={onToggleSelect ? (event) => handleVerseClick(event, v.n) : undefined}
+            onKeyDown={onToggleSelect ? (event) => handleVerseKeyDown(event, v.n) : undefined}
+          >
+            <sup className={styles.verseNumber}>{v.n}</sup>
+            {v.text}
+            {mark?.favorite && (
+              <span className={styles.favoriteBadge} aria-hidden="true">
+                <StarIcon size={13} filled />
+              </span>
             )}
-          </Fragment>
+            {mark?.note && marking && (
+              <button
+                type="button"
+                className={styles.noteBadge}
+                title={mark.note}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  marking.onEditNote(v.n);
+                }}
+              >
+                <NoteIcon size={13} />
+              </button>
+            )}
+            {onSpeakVerse && (
+              <button
+                type="button"
+                className={styles.verseSpeak}
+                title={speakLabel}
+                aria-label={speakLabel ? `${speakLabel} ${v.n}` : undefined}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onSpeakVerse(v.n, v.text);
+                }}
+              >
+                <SpeakIcon size={12} />
+              </button>
+            )}
+            {v.studyNoteHtml?.trim() && (
+              <StudyNoteButton
+                key={v.studyNoteHtml}
+                label={`${t.studyNote} · ${v.n}`}
+                closeLabel={t.close}
+                html={v.studyNoteHtml}
+              />
+            )}
+          </p>
         );
       })}
 

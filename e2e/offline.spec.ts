@@ -223,6 +223,7 @@ test("shows publisher material from a local passage", async ({ page }) => {
   const summaries = page.locator("details > summary");
   await summaries.first().click();
   await expect(page.getByText("About John")).toBeVisible();
-  await summaries.last().click();
+  const button = page.locator('p[data-verse] button[aria-haspopup="dialog"]');
+  await button.click();
   await expect(page.getByText("Local note")).toBeVisible();
 });
