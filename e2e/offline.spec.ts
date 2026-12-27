@@ -216,7 +216,7 @@ test("shows publisher material from a local passage", async ({ page }) => {
     offline_list: [INSTALLED_WEB],
     offline_passage: {
       ...OFFLINE_JOHN_3,
-      introductionHtml: "<h2>About John</h2>" + "<p>Long introduction</p>".repeat(60),
+      introductionHtml: "<h2>About John</h2>" + "<p>Long introduction</p>".repeat(60) + "<p>Juan 4:5</p>",
       verses: [{ ...OFFLINE_JOHN_3.verses[0], studyNoteHtml: "<p>Local note</p><p>Juan 4:5</p>" }]
     }
   });
@@ -240,4 +240,11 @@ test("shows publisher material from a local passage", async ({ page }) => {
   await page.getByRole("button", { name: /^(Back to|Volver a) .* 3:16$/ }).click();
   await expect(page).toHaveURL(/#\/read\/JHN\/3\/ai\?from=16&to=16$/);
   await expect(page.locator('p[data-verse="16"]')).toHaveAttribute("data-hl", "on");
+
+  await intro.click();
+  const citation = panel.getByRole("link", { name: "Juan 4:5" });
+  await citation.click();
+  await page.getByRole("button", { name: /^(Back to|Volver a) .* (John|Juan)$/ }).click();
+  await expect(citation).toBeFocused();
+  await expect(citation).toBeInViewport();
 });

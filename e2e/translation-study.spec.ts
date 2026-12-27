@@ -82,3 +82,16 @@ test("opens a comma-separated verse independently and returns to the note's vers
   await page.getByRole("button", { name: /^(Back to|Volver a) .* 1:1$/ }).click();
   await expect(page).toHaveURL(/#\/read\/GEN\/1\/ai\?from=1&to=1$/);
 });
+
+test("returns to the exact introduction link after following a reference", async ({ page }) => {
+  await launchApp(page, "#/read/GEN/1/ai");
+  await page.getByRole("button", { name: /Book introduction|Introducción al libro/ }).click();
+  const link = page.getByRole("link", { name: "14", exact: true });
+  await link.click();
+  await expect(page).toHaveURL(/#\/read\/JHN\/1\/ai\?from=14&to=14$/);
+  const back = page.getByRole("button", { name: /^(Back to|Volver a) .* (Genesis|Génesis)$/ });
+  await back.click();
+  await expect(page).toHaveURL(/#\/read\/GEN\/1\/ai$/);
+  await expect(link).toBeFocused();
+  await expect(back).toHaveCount(0);
+});

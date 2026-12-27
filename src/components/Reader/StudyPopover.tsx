@@ -7,14 +7,17 @@ import styles from "./VerseList.module.scss";
 
 interface Props {
   verse?: number;
+  column?: "a" | "b";
+  restoreLink?: number;
   label: string;
   closeLabel: string;
   html: string;
 }
 
-export function StudyPopover({ verse, label, closeLabel, html }: Props) {
+export function StudyPopover({ verse, column, restoreLink, label, closeLabel, html }: Props) {
   const introduction = verse == null;
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(restoreLink != null);
+  const pendingLink = useRef(restoreLink);
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const id = useId();
@@ -29,12 +32,16 @@ export function StudyPopover({ verse, label, closeLabel, html }: Props) {
     const note = panel.current;
     if (!open || !button || !note) return;
 
+    const linkIndex = pendingLink.current;
+    if (linkIndex != null) button.scrollIntoView({ block: "nearest", behavior: "instant" });
+
     function dismiss(event: Event) {
       const target = event.target as Node;
       if (!note?.contains(target) && !button?.contains(target)) setOpen(false);
     }
     document.addEventListener("pointerdown", dismiss, true);
     document.addEventListener("focusin", dismiss, true);
+    let restored = false;
     const stop = autoUpdate(button, note, async () => {
       const { x, y, middlewareData } = await computePosition(button, note, {
         strategy: "fixed",
@@ -58,8 +65,16 @@ export function StudyPopover({ verse, label, closeLabel, html }: Props) {
         return;
       }
       Object.assign(note.style, { left: `${x}px`, top: `${y}px` });
+      if (!restored && linkIndex != null) {
+        restored = true;
+        const link = note.querySelectorAll("a")[linkIndex];
+        if (link) {
+          note.scrollTop = link.offsetTop - note.clientHeight / 2;
+          link.focus({ preventScroll: true });
+        }
+      }
     });
-    note.focus({ preventScroll: true });
+    if (!note.contains(document.activeElement)) note.focus({ preventScroll: true });
     return () => {
       stop();
       document.removeEventListener("pointerdown", dismiss, true);
@@ -80,6 +95,7 @@ export function StudyPopover({ verse, label, closeLabel, html }: Props) {
         aria-controls={open ? id : undefined}
         onClick={(event) => {
           event.stopPropagation();
+          pendingLink.current = undefined;
           setOpen(!open);
         }}
       >
@@ -107,7 +123,7 @@ export function StudyPopover({ verse, label, closeLabel, html }: Props) {
             {label}
             <button type="button" onClick={close} aria-label={closeLabel}><CloseIcon /></button>
           </header>
-          <StudyContent verse={verse} html={html} onFollow={close} />
+          <StudyContent column={column} verse={verse} html={html} onFollow={close} />
         </div>,
         document.body
       )}

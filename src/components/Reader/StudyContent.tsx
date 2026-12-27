@@ -1,16 +1,15 @@
 import { createElement, useMemo, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
-import { useStudyTrail } from "../../hooks/useStudyTrail";
-import type { VerseRef } from "../../types/annotations";
+import { useStudyTrail, type StudyOrigin } from "../../hooks/useStudyTrail";
 import { studyReferences } from "../../lib/studyReferences";
 
 interface LinkContext {
   panel: string;
-  trail?: VerseRef[];
+  nextTrail: () => readonly StudyOrigin[] | undefined;
   onFollow: () => void;
 }
 
-function renderText(text: string, { panel, trail, onFollow }: LinkContext) {
+function renderText(text: string, { panel, nextTrail, onFollow }: LinkContext) {
   const parts: ReactNode[] = [];
   let cursor = 0;
   for (const { index, label, bookId, chapter, from, to } of studyReferences(text)) {
@@ -19,7 +18,7 @@ function renderText(text: string, { panel, trail, onFollow }: LinkContext) {
       <Link
         key={index}
         to={`/read/${bookId}/${chapter}/${panel}?from=${from}&to=${to}`}
-        state={trail ? { studyTrail: trail } : undefined}
+        state={{ studyTrail: nextTrail() }}
         onClick={onFollow}
       >
         {label}
@@ -50,21 +49,26 @@ function renderChildren(parent: ParentNode, context: LinkContext): ReactNode {
 interface Props {
   html: string;
   verse?: number;
+  column?: "a" | "b";
   onFollow: () => void;
 }
 
-export function StudyContent({ html, verse, onFollow }: Props) {
+export function StudyContent({ html, verse, column, onFollow }: Props) {
   const { panel = "ai", bookId, chapter } = useParams();
-  const trail = useStudyTrail();
+  const { trail } = useStudyTrail();
   return useMemo(() => {
     const template = document.createElement("template");
     template.innerHTML = html;
+    let linkIndex = 0;
     return renderChildren(template.content, {
       panel,
       onFollow,
-      trail: bookId && chapter && verse != null
-        ? [...trail, { bookId, chapter: Number(chapter), verse }]
-        : undefined
+      nextTrail() {
+        if (!bookId || !chapter) return;
+        const source = { bookId, chapter: Number(chapter) };
+        if (verse != null) return [...trail, { ...source, verse }];
+        if (column) return [...trail, { ...source, column, linkIndex: linkIndex++ }];
+      }
     });
-  }, [html, onFollow, panel, bookId, chapter, verse, trail]);
+  }, [html, onFollow, panel, bookId, chapter, verse, column, trail]);
 }

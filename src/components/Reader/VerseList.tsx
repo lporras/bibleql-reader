@@ -25,7 +25,7 @@ export interface VerseMarking {
 
 interface VerseListProps {
   verses: ColumnVerse[];
-  introductionHtml?: string | null;
+  introduction?: JSX.Element;
   marking?: VerseMarking;
   onSpeakVerse?: (n: number, text: string) => void;
   speakLabel?: string;
@@ -55,7 +55,7 @@ function scrollParent(el: HTMLElement): HTMLElement | null {
 
 export function VerseList({
   verses,
-  introductionHtml,
+  introduction,
   marking,
   onSpeakVerse,
   speakLabel,
@@ -150,14 +150,7 @@ export function VerseList({
 
   return (
     <div ref={wrapRef} className={styles.wrap}>
-      {introductionHtml?.trim() && (
-        <StudyPopover
-          key={introductionHtml}
-          label={t.bookIntroduction}
-          closeLabel={t.close}
-          html={introductionHtml}
-        />
-      )}
+      {introduction}
       {verses.map((v) => {
         const verseSelected = isSelected?.(v.n) ?? false;
         const mark = marking?.marks.get(v.n);

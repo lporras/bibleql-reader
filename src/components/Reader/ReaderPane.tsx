@@ -17,6 +17,7 @@ import { copyText } from "../../lib/clipboard";
 import { STR } from "../../data/strings";
 import { SAMPLE } from "../../data/sample";
 import { ChevronRightIcon, NextIcon, PrevIcon, SpeakIcon, StopIcon } from "../icons";
+import { StudyPopover } from "./StudyPopover";
 import { ReaderColumn, type ColumnView } from "./ReaderColumn";
 import { NoteDialog } from "./NoteDialog";
 import type { VerseMarking } from "./VerseList";
@@ -35,7 +36,7 @@ export function ReaderPane({ compareEff, nav }: ReaderPaneProps): JSX.Element {
   const navigate = useNavigate();
   const { bookId = "PSA", chapter: chapterParam, panel = "ai" } = useParams();
   const chapter = Number(chapterParam) || 1;
-  const trail = useStudyTrail();
+  const { trail, restoreIntro, key } = useStudyTrail();
   const origin = trail.at(-1);
   const [searchParams] = useSearchParams();
   const fromVerse = searchParams.get("from") ? Number(searchParams.get("from")) : null;
@@ -205,6 +206,31 @@ export function ReaderPane({ compareEff, nav }: ReaderPaneProps): JSX.Element {
     ? ""
     : (passageA.data?.translationName ?? "") + (passageA.data?.translationNote ? ` · ${passageA.data.translationNote}` : "");
 
+  function introduction(column: "a" | "b", html?: string | null) {
+    if (!html?.trim()) return;
+    return (
+      <StudyPopover
+        key={key}
+        column={column}
+        restoreLink={restoreIntro?.column === column ? restoreIntro.linkIndex : undefined}
+        label={t.bookIntroduction}
+        closeLabel={t.close}
+        html={html}
+      />
+    );
+  }
+
+  function returnToSource() {
+    if (!origin) return;
+    const path = `/read/${origin.bookId}/${origin.chapter}/${panel}`;
+    const studyTrail = trail.slice(0, -1);
+    if ("verse" in origin) {
+      navigate(`${path}?from=${origin.verse}&to=${origin.verse}`, { replace: true, state: { studyTrail } });
+    } else {
+      navigate(path, { replace: true, state: { studyTrail, restoreIntro: origin } });
+    }
+  }
+
   return (
     <div className={styles.pane}>
       <div className={styles.header}>
@@ -260,15 +286,14 @@ export function ReaderPane({ compareEff, nav }: ReaderPaneProps): JSX.Element {
         <button
           type="button"
           className={styles.returnToVerse}
-          onClick={() => navigate(
-            `/read/${origin.bookId}/${origin.chapter}/${panel}?from=${origin.verse}&to=${origin.verse}`,
-            { replace: true, state: { studyTrail: trail.slice(0, -1) } }
-          )}
+          onClick={returnToSource}
         >
           <PrevIcon aria-hidden="true" />
-          {fillTemplate(t.returnToVerse, {
-            ref: `${bookLabel(origin.bookId, state.locale)} ${origin.chapter}:${origin.verse}`
-          })}
+          {"verse" in origin
+            ? fillTemplate(t.returnToVerse, {
+                ref: `${bookLabel(origin.bookId, state.locale)} ${origin.chapter}:${origin.verse}`
+              })
+            : fillTemplate(t.returnToIntro, { book: bookLabel(origin.bookId, state.locale) })}
         </button>
       )}
 
@@ -276,7 +301,7 @@ export function ReaderPane({ compareEff, nav }: ReaderPaneProps): JSX.Element {
         <div className={styles.columns}>
           <ReaderColumn
             column={colA}
-            introductionHtml={introA}
+            introduction={introduction("a", introA)}
             marking={marking}
             onSpeakVerse={speakVerse}
             speakLabel={t.listenVerse}
@@ -288,7 +313,7 @@ export function ReaderPane({ compareEff, nav }: ReaderPaneProps): JSX.Element {
           {compareEff && (
             <ReaderColumn
               column={colB}
-              introductionHtml={introB}
+              introduction={introduction("b", introB)}
               marking={marking}
               bordered
               onSpeakVerse={speakVerse}

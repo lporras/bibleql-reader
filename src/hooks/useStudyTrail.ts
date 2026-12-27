@@ -1,11 +1,24 @@
 import { useLocation } from "react-router-dom";
 import type { VerseRef } from "../types/annotations";
 
-const emptyTrail: readonly VerseRef[] = [];
+export interface IntroductionOrigin {
+  bookId: string;
+  chapter: number;
+  column: "a" | "b";
+  linkIndex: number;
+}
 
-// Only links followed from verse notes carry this trail. Normal chapter
-// navigation starts fresh, and the active passage always comes from the URL.
-export function useStudyTrail(): readonly VerseRef[] {
-  const { state } = useLocation();
-  return state?.studyTrail ?? emptyTrail;
+export type StudyOrigin = VerseRef | IntroductionOrigin;
+const emptyTrail: readonly StudyOrigin[] = [];
+
+interface StudyState {
+  studyTrail?: readonly StudyOrigin[];
+  restoreIntro?: IntroductionOrigin;
+}
+
+// Normal chapter navigation starts fresh. The active passage always comes from the URL.
+export function useStudyTrail() {
+  const { state, key } = useLocation();
+  const { studyTrail = emptyTrail, restoreIntro } = (state as StudyState | null) ?? {};
+  return { trail: studyTrail, restoreIntro, key };
 }

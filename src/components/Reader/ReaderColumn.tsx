@@ -20,7 +20,7 @@ export interface ColumnView {
 
 interface ReaderColumnProps {
   column: ColumnView;
-  introductionHtml?: string | null;
+  introduction?: JSX.Element;
   marking?: VerseMarking;
   bordered?: boolean;
   onSpeakVerse?: (n: number, text: string) => void;
@@ -33,7 +33,7 @@ interface ReaderColumnProps {
 
 export function ReaderColumn({
   column,
-  introductionHtml,
+  introduction,
   marking,
   bordered = false,
   onSpeakVerse,
@@ -53,7 +53,7 @@ export function ReaderColumn({
       )}
       {column.notice && <div className={styles.notice}>{column.notice}</div>}
       <VerseList
-        introductionHtml={introductionHtml}
+        introduction={introduction}
         verses={column.verses}
         marking={marking}
         onSpeakVerse={onSpeakVerse}
