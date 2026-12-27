@@ -55,7 +55,7 @@ interface Props {
 
 export function StudyContent({ html, verse, column, onFollow }: Props) {
   const { panel = "ai", bookId, chapter } = useParams();
-  const { trail } = useStudyTrail();
+  const { trail, search } = useStudyTrail();
   return useMemo(() => {
     const template = document.createElement("template");
     template.innerHTML = html;
@@ -67,8 +67,8 @@ export function StudyContent({ html, verse, column, onFollow }: Props) {
         if (!bookId || !chapter) return;
         const source = { bookId, chapter: Number(chapter) };
         if (verse != null) return [...trail, { ...source, verse }];
-        if (column) return [...trail, { ...source, column, linkIndex: linkIndex++ }];
+        if (column) return [...trail, { ...source, column, search, linkIndex: linkIndex++ }];
       }
     });
-  }, [html, onFollow, panel, bookId, chapter, verse, column, trail]);
+  }, [html, onFollow, panel, bookId, chapter, verse, column, trail, search]);
 }

@@ -117,6 +117,12 @@
   min-height: 100%;
 }
 
+.returnActions {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 4px 12px;
+}
+
 .returnToVerse {
   @include bare-button;
   @include focus-ring;
@@ -124,7 +130,6 @@
   align-self: flex-start;
   align-items: center;
   gap: 4px;
-  margin: 4px 12px;
   padding: 8px 10px;
   border-radius: 8px;
   color: var(--accent-deep);

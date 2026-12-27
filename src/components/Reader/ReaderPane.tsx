@@ -36,7 +36,7 @@ export function ReaderPane({ compareEff, nav }: ReaderPaneProps): JSX.Element {
   const navigate = useNavigate();
   const { bookId = "PSA", chapter: chapterParam, panel = "ai" } = useParams();
   const chapter = Number(chapterParam) || 1;
-  const { trail, restoreIntro, key } = useStudyTrail();
+  const { trail, restoreIntro, returnToChapter, key } = useStudyTrail();
   const origin = trail.at(-1);
   const [searchParams] = useSearchParams();
   const fromVerse = searchParams.get("from") ? Number(searchParams.get("from")) : null;
@@ -109,6 +109,11 @@ export function ReaderPane({ compareEff, nav }: ReaderPaneProps): JSX.Element {
 
   const scrollRef = useRef<HTMLDivElement>(null);
   useFocusVerse(scrollRef, fromVerse, passageA.dataUpdatedAt);
+  useEffect(() => {
+    if (returnToChapter && fromVerse == null) {
+      scrollRef.current?.scrollTo({ top: 0, behavior: "instant" });
+    }
+  }, [key, returnToChapter, fromVerse]);
 
   // Read-aloud via the OS voices (Web Speech API — no keys, works offline
   // with the sample chapter).
@@ -220,14 +225,16 @@ export function ReaderPane({ compareEff, nav }: ReaderPaneProps): JSX.Element {
     );
   }
 
-  function returnToSource() {
+  function returnToSource(reopenIntroduction = false) {
     if (!origin) return;
     const path = `/read/${origin.bookId}/${origin.chapter}/${panel}`;
     const studyTrail = trail.slice(0, -1);
     if ("verse" in origin) {
       navigate(`${path}?from=${origin.verse}&to=${origin.verse}`, { replace: true, state: { studyTrail } });
-    } else {
+    } else if (reopenIntroduction) {
       navigate(path, { replace: true, state: { studyTrail, restoreIntro: origin } });
+    } else {
+      navigate(path + (origin.search ?? ""), { replace: true, state: { studyTrail, returnToChapter: true } });
     }
   }
 
@@ -283,18 +290,19 @@ export function ReaderPane({ compareEff, nav }: ReaderPaneProps): JSX.Element {
       </div>
 
       {origin && (
-        <button
-          type="button"
-          className={styles.returnToVerse}
-          onClick={returnToSource}
-        >
-          <PrevIcon aria-hidden="true" />
-          {"verse" in origin
-            ? fillTemplate(t.returnToVerse, {
-                ref: `${bookLabel(origin.bookId, state.locale)} ${origin.chapter}:${origin.verse}`
-              })
-            : fillTemplate(t.returnToIntro, { book: bookLabel(origin.bookId, state.locale) })}
-        </button>
+        <div className={styles.returnActions}>
+          <button type="button" className={styles.returnToVerse} onClick={() => returnToSource()}>
+            <PrevIcon aria-hidden="true" />
+            {fillTemplate(t.returnToVerse, {
+              ref: `${bookLabel(origin.bookId, state.locale)} ${origin.chapter}${"verse" in origin ? `:${origin.verse}` : ""}`
+            })}
+          </button>
+          {!("verse" in origin) && (
+            <button type="button" className={styles.returnToVerse} onClick={() => returnToSource(true)}>
+              {fillTemplate(t.returnToIntro, { book: bookLabel(origin.bookId, state.locale) })}
+            </button>
+          )}
+        </div>
       )}
 
       <div ref={scrollRef} className={styles.scrollArea}>
