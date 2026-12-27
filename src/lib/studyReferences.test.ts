@@ -10,8 +10,8 @@ test("finds full references in prose and keeps their original spelling", () => {
   for (const ref of refs) expect(text.slice(ref.index, ref.index + ref.label.length)).toBe(ref.label);
 });
 
-test("skips invalid chapters, partial names, reversed and cross-chapter ranges", () => {
-  expect([...studyReferences("Juan 22:1, En 3:4, SanJuan 1:2, Lucas 1:4–2, Juan 3:1–4:3")]).toEqual([]);
+test("skips invalid chapters, partial names, reversed and out-of-bounds ranges", () => {
+  expect([...studyReferences("Juan 22:1, En 3:4, SanJuan 1:2, Lucas 1:4–2, Juan 3:1–2:3, Génesis 37–51")]).toEqual([]);
 });
 
 test("links comma-separated verses and ranges within the same chapter", () => {
@@ -24,4 +24,15 @@ test("links comma-separated verses and ranges within the same chapter", () => {
     ["Juan 3:16", "JHN", 3, 16, 16]
   ]);
   for (const ref of refs) expect(text.slice(ref.index, ref.index + ref.label.length)).toBe(ref.label);
+});
+
+test("recognizes book outlines with whole chapters and ranges spanning chapters", () => {
+  const labels = ["Génesis 1:1–2:3", "Génesis 2:4–4:26", "Génesis 5–9", "Génesis 10:1–11:26",
+    "Génesis 11:27–25:18", "Génesis 25:19–36:43", "Génesis 37–50", "Génesis 49"];
+  const refs = [...studyReferences(labels.map(label => label + ": texto").join(". "))];
+  expect(refs.map(ref => ref.label)).toEqual(labels);
+  expect(refs.map(({ chapter, from, endChapter, to }) => [chapter, from, endChapter, to])).toEqual([
+    [1, 1, 2, 3], [2, 4, 4, 26], [5, null, 9, null], [10, 1, 11, 26],
+    [11, 27, 25, 18], [25, 19, 36, 43], [37, null, 50, null], [49, null, 49, null]
+  ]);
 });

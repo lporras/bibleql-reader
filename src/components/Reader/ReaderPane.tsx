@@ -39,8 +39,12 @@ export function ReaderPane({ compareEff, nav }: ReaderPaneProps): JSX.Element {
   const { trail, restoreIntro, returnToChapter, key } = useStudyTrail();
   const origin = trail.at(-1);
   const [searchParams] = useSearchParams();
-  const fromVerse = searchParams.get("from") ? Number(searchParams.get("from")) : null;
-  const toVerse = searchParams.get("to") ? Number(searchParams.get("to")) : fromVerse;
+  const startChapter = Number(searchParams.get("startChapter")) || chapter;
+  const endChapter = Number(searchParams.get("endChapter")) || chapter;
+  const first = Number(searchParams.get("from")) || null;
+  const last = Number(searchParams.get("to")) || first;
+  const fromVerse = first && chapter > startChapter ? 1 : first;
+  const toVerse = last && chapter < endChapter ? Infinity : last;
   // A downloaded translation reads locally, so it needs no BibleQL token.
   // Until this installation has one, remote columns show a spinner (first
   // launch, registering) or, if registering failed, the bundled sample.
@@ -110,10 +114,10 @@ export function ReaderPane({ compareEff, nav }: ReaderPaneProps): JSX.Element {
   const scrollRef = useRef<HTMLDivElement>(null);
   useFocusVerse(scrollRef, fromVerse, passageA.dataUpdatedAt);
   useEffect(() => {
-    if (returnToChapter && fromVerse == null) {
+    if ((returnToChapter || origin || startChapter !== endChapter) && fromVerse == null) {
       scrollRef.current?.scrollTo({ top: 0, behavior: "instant" });
     }
-  }, [key, returnToChapter, fromVerse]);
+  }, [key, returnToChapter, origin, fromVerse, startChapter, endChapter]);
 
   // Read-aloud via the OS voices (Web Speech API — no keys, works offline
   // with the sample chapter).
@@ -142,7 +146,12 @@ export function ReaderPane({ compareEff, nav }: ReaderPaneProps): JSX.Element {
   function goStep(dir: 1 | -1): void {
     const next = stepChapter(bookId, chapter, dir);
     if (!next) return;
-    navigate(`/read/${next.bookId}/${next.chapter}/${panel}`);
+    const path = `/read/${next.bookId}/${next.chapter}/${panel}`;
+    if (next.bookId === bookId && next.chapter >= startChapter && next.chapter <= endChapter) {
+      navigate({ pathname: path, search: searchParams.toString() }, { state: { studyTrail: trail } });
+    } else {
+      navigate(path);
+    }
   }
 
   // Multi-verse selection for "Create Image" — scoped to column A, since a

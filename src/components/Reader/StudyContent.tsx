@@ -12,12 +12,21 @@ interface LinkContext {
 function renderText(text: string, { panel, nextTrail, onFollow }: LinkContext) {
   const parts: ReactNode[] = [];
   let cursor = 0;
-  for (const { index, label, bookId, chapter, from, to } of studyReferences(text)) {
+  for (const { index, label, bookId, chapter, endChapter, from, to } of studyReferences(text)) {
+    const query = new URLSearchParams();
+    if (from != null && to != null) {
+      query.set("from", String(from));
+      query.set("to", String(to));
+    }
+    if (chapter !== endChapter) {
+      query.set("startChapter", String(chapter));
+      query.set("endChapter", String(endChapter));
+    }
     parts.push(text.slice(cursor, index));
     parts.push(
       <Link
         key={index}
-        to={`/read/${bookId}/${chapter}/${panel}?from=${from}&to=${to}`}
+        to={{ pathname: `/read/${bookId}/${chapter}/${panel}`, search: query.toString() }}
         state={{ studyTrail: nextTrail() }}
         onClick={onFollow}
       >

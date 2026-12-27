@@ -108,3 +108,20 @@ test("returns directly to the original chapter and range with the introduction c
   await expect(intro).toHaveAttribute("aria-expanded", "false");
   await expect(page.locator('p[data-hl="on"]')).toHaveCount(2);
 });
+
+test("follows outline ranges across chapters and returns to the introduction", async ({ page }) => {
+  await launchApp(page, "#/read/GEN/1/ai");
+  await page.getByRole("button", { name: /Book introduction|Introducción al libro/ }).click();
+  const range = page.getByRole("link", { name: "Génesis 1:1–2:3" });
+  await range.click();
+  await expect(page.locator('p[data-hl="on"]')).toHaveCount(2);
+  await page.getByRole("button", { name: /Next chapter|Capítulo siguiente/ }).click();
+  await expect(page.locator('p[data-hl="on"]')).toHaveCount(3);
+  await expect(page.locator('p[data-verse="4"]')).toHaveAttribute("data-hl", "off");
+  await page.getByRole("button", { name: /^(Back to|Volver a) .* (Genesis|Génesis)$/ }).click();
+  await expect(range).toBeFocused();
+  await page.getByRole("link", { name: "Génesis 5–9" }).click();
+  await expect(page).toHaveURL(/#\/read\/GEN\/5\/ai\?startChapter=5&endChapter=9$/);
+  await expect(page.locator('p[data-verse="1"]')).toContainText("Genealogy");
+  await expect(page.locator('p[data-hl="on"]')).toHaveCount(0);
+});
