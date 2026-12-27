@@ -60,8 +60,8 @@ targets:
         # The app only uses HTTPS (exempt encryption). Declaring it here skips App Store Connect's
         # export-compliance question on every TestFlight upload.
         ITSAppUsesNonExemptEncryption: false
-        CFBundleShortVersionString: 0.4.0
-        CFBundleVersion: "0.4.0"
+        CFBundleShortVersionString: 0.4.5
+        CFBundleVersion: "0.4.5"
     entitlements:
       path: bibleql-reader_iOS/bibleql-reader_iOS.entitlements
     scheme:
