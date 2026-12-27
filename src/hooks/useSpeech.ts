@@ -1,4 +1,5 @@
 import { createContext, useCallback, useEffect, useRef, useState } from "react";
+import { spokenStudyText } from "../lib/studyReferences";
 import type { Locale } from "../data/strings";
 import { isSpeechSupported, speakQueue, stopSpeaking } from "../lib/speech";
 
@@ -78,8 +79,11 @@ export function useSpeech(locale: Locale): {
   }, [stop]);
 
   const speakStudy = useCallback(
-    (paragraphs: string[]) => speakItems(paragraphs.map((text) => ({ n: null, text }))),
-    [speakItems]
+    (paragraphs: string[]) => speakItems(paragraphs.map((text) => ({
+      n: null,
+      text: spokenStudyText(text, locale)
+    }))),
+    [speakItems, locale]
   );
 
   const speakChapter = useCallback((verses: SpeakableVerse[]) => speakItems(verses), [speakItems]);

@@ -118,7 +118,12 @@ test("reads introduction and note content, replacing chapter speech and stopping
   const listen = dialog.getByRole("button", { name: /Listen to introduction|Escuchar introducción/ });
   await listen.click();
   const intro = await lastSpeak(page);
-  expect(intro.texts).toEqual(["About Genesis", "Juan 1:1–3,14", "Génesis 1:1–2:3: creación", "Génesis 5–9: genealogías"]);
+  expect(intro.texts).toEqual([
+    "About Genesis",
+    "Juan, capítulo 1, versículos 1 al 3, versículo 14",
+    "Génesis, capítulo 1, versículo 1 hasta el capítulo 2, versículo 3: creación",
+    "Génesis, capítulos 5 al 9: genealogías"
+  ]);
   await emit(page, "end", chapter.run!);
   await expect(page.locator('p[data-verse][class*="speaking"]')).toHaveCount(0);
   await dialog.getByRole("button", { name: /Stop|Detener/ }).click();
@@ -130,7 +135,10 @@ test("reads introduction and note content, replacing chapter speech and stopping
   const note = dialog.getByRole("button", { name: /Listen to study note|Escuchar nota de estudio/ });
   await note.click();
   const call = await lastSpeak(page);
-  expect(call.texts).toEqual(["Study text Deuteronomio 3:18–20 contiene el acuerdo. Juan 1:1–3,14: la creación."]);
+  expect(call.texts).toEqual([
+    "Study text Deuteronomio, capítulo 3, versículos 18 al 20 contiene el acuerdo. " +
+    "Juan, capítulo 1, versículos 1 al 3, versículo 14: la creación."
+  ]);
   await emit(page, "end", call.run!);
   await expect(note).toBeVisible();
   await note.click();

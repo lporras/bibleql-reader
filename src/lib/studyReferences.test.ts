@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { studyReferences } from "./studyReferences";
+import { spokenStudyText, studyReferences } from "./studyReferences";
 
 test("finds full references in prose and keeps their original spelling", () => {
   const text = "Ver Deuteronomio 3:18–20, 1 Juan 2:1 y Salmo 23:4. (Genesis 1:1-3)";
@@ -35,4 +35,14 @@ test("recognizes book outlines with whole chapters and ranges spanning chapters"
     [1, 1, 2, 3], [2, 4, 4, 26], [5, null, 9, null], [10, 1, 11, 26],
     [11, 27, 25, 18], [25, 19, 36, 43], [37, null, 50, null], [49, null, 49, null]
   ]);
+});
+
+test("speaks citations as chapters and verses without rewriting real times", () => {
+  expect(spokenStudyText("A las 12:30 leí Mateo 27:51.", "es"))
+    .toBe("A las 12:30 leí Mateo, capítulo 27, versículo 51.");
+  expect(spokenStudyText("Juan 1:1–3,14; Romanos 8:1.", "es"))
+    .toBe("Juan, capítulo 1, versículos 1 al 3, versículo 14; Romanos, capítulo 8, versículo 1.");
+  expect(spokenStudyText("Matthew 27:51–53", "en"))
+    .toBe("Matthew, chapter 27, verses 51 through 53");
+  expect(spokenStudyText("Job 1:2", "es")).toBe("Job, capítulo 1, versículo 2");
 });

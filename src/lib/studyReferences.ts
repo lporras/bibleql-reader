@@ -1,4 +1,5 @@
 import { BOOKS } from "../data/books";
+import type { Locale } from "../data/strings";
 import { normalize } from "./refs";
 
 // In prose require full names: search-box prefix matching would link ordinary words.
@@ -33,6 +34,7 @@ export function* studyReferences(text: string) {
     yield {
       index: match.index + prefix.length,
       label: full.slice(prefix.length),
+      bookName: name,
       bookId: book.id, chapter, endChapter, from, to
     };
 
@@ -44,7 +46,45 @@ export function* studyReferences(text: string) {
       const from = Number(first);
       const to = Number(last ?? first);
       if (!from || to < from) break;
-      yield { index: continuation.lastIndex - label.length, label, bookId: book.id, chapter: endChapter, endChapter, from, to };
+      yield { index: continuation.lastIndex - label.length, label, bookName: null, bookId: book.id, chapter: endChapter, endChapter, from, to };
     }
   }
+}
+
+// Expand only recognized citations. A time like 12:30 elsewhere in the
+// paragraph must retain its normal pronunciation.
+export function spokenStudyText(text: string, locale: Locale): string {
+  let result = "";
+  let cursor = 0;
+  let spanish = locale === "es";
+  for (const { index, label, bookName, chapter, endChapter, from, to } of studyReferences(text)) {
+    result += text.slice(cursor, index);
+    cursor = index + label.length;
+    if (bookName) {
+      const name = bookName.toLowerCase().replace(/\s+/g, " ");
+      const book = names.get(name)!;
+      const es = name === book.nameEs.toLowerCase() || name === "salmo";
+      const en = name === book.nameEn.toLowerCase() || name === "psalm";
+      spanish = es === en ? locale === "es" : es;
+      result += bookName + ", ";
+    } else {
+      // The preceding comma is already in the original text.
+      if (!result.endsWith(" ")) result += " ";
+    }
+
+    const ch = spanish ? "capítulo" : "chapter";
+    const verse = spanish ? "versículo" : "verse";
+    const through = spanish ? "al" : "through";
+    if (from == null) {
+      result += chapter === endChapter ? `${ch} ${chapter}` : `${ch}s ${chapter} ${through} ${endChapter}`;
+      continue;
+    }
+    if (bookName) result += `${ch} ${chapter}, `;
+    if (chapter !== endChapter) {
+      result += `${verse} ${from} ${spanish ? "hasta el" : "through"} ${ch} ${endChapter}, ${verse} ${to}`;
+    } else {
+      result += from === to ? `${verse} ${from}` : `${verse}s ${from} ${through} ${to}`;
+    }
+  }
+  return result + text.slice(cursor);
 }
