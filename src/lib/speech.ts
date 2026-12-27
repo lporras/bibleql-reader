@@ -14,6 +14,7 @@ const androidTts = typeof window !== "undefined" ? window.AndroidTts : undefined
 // Each Android queue gets a run id. The shell tags its progress events with
 // it, so events from a queue that was since stopped or replaced are dropped.
 let androidRun = 0;
+let webRun = 0;
 let androidCallbacks: SpeakCallbacks | undefined;
 
 if (androidTts) {
@@ -85,6 +86,7 @@ export function speakText(text: string, locale: Locale, onend?: () => void): voi
     return;
   }
   if (!isSpeechSupported()) return;
+  webRun += 1;
   window.speechSynthesis.cancel();
   const utter = new SpeechSynthesisUtterance(text);
   utter.lang = LANG[locale];
@@ -106,6 +108,7 @@ export function stopSpeaking(): void {
     return;
   }
   if (!isSpeechSupported()) return;
+  webRun += 1;
   window.speechSynthesis.cancel();
 }
 
@@ -132,6 +135,7 @@ export function speakQueue(texts: string[], locale: Locale, callbacks?: SpeakCal
     return;
   }
   if (!isSpeechSupported()) return;
+  const run = ++webRun;
   window.speechSynthesis.cancel();
   if (texts.length === 0) {
     callbacks?.onEnd?.();
@@ -139,6 +143,9 @@ export function speakQueue(texts: string[], locale: Locale, callbacks?: SpeakCal
   }
   const voice = getVoice(locale);
   const abort = (): void => {
+    // Cancellation errors from a previous chapter must not stop a new note.
+    if (run !== webRun) return;
+    webRun += 1;
     window.speechSynthesis.cancel();
     callbacks?.onEnd?.();
   };

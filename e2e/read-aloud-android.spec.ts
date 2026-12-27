@@ -107,3 +107,33 @@ test.describe("Read-aloud on Android", () => {
     expect(await page.locator('p[data-verse="16"]').first().textContent()).toContain(call.texts![0]);
   });
 });
+
+test("reads introduction and note content, replacing chapter speech and stopping on close", async ({ page }) => {
+  await installAndroidTtsStub(page);
+  await launchApp(page, "#/read/GEN/1/ai");
+  await page.getByRole("button", { name: /Listen to chapter|Escuchar capítulo/ }).click();
+  const chapter = await lastSpeak(page);
+  await page.getByRole("button", { name: /Book introduction|Introducción al libro/ }).click();
+  const dialog = page.getByRole("dialog");
+  const listen = dialog.getByRole("button", { name: /Listen to introduction|Escuchar introducción/ });
+  await listen.click();
+  const intro = await lastSpeak(page);
+  expect(intro.texts).toEqual(["About Genesis", "Juan 1:1–3,14", "Génesis 1:1–2:3: creación", "Génesis 5–9: genealogías"]);
+  await emit(page, "end", chapter.run!);
+  await expect(page.locator('p[data-verse][class*="speaking"]')).toHaveCount(0);
+  await dialog.getByRole("button", { name: /Stop|Detener/ }).click();
+  await expect(listen).toBeVisible();
+  expect((await ttsCalls(page)).at(-1)?.method).toBe("stop");
+  await page.keyboard.press("Escape");
+
+  await page.locator('p[data-verse] button[aria-haspopup="dialog"]').click();
+  const note = dialog.getByRole("button", { name: /Listen to study note|Escuchar nota de estudio/ });
+  await note.click();
+  const call = await lastSpeak(page);
+  expect(call.texts).toEqual(["Study text Deuteronomio 3:18–20 contiene el acuerdo. Juan 1:1–3,14: la creación."]);
+  await emit(page, "end", call.run!);
+  await expect(note).toBeVisible();
+  await note.click();
+  await page.keyboard.press("Escape");
+  await expect.poll(async () => (await ttsCalls(page)).at(-1)?.method).toBe("stop");
+});

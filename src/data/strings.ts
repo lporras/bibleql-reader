@@ -121,6 +121,8 @@ export interface StringsShape {
   concUnsupported: string;
   listen: string;
   stop: string;
+  listenIntro: string;
+  listenStudyNote: string;
   listenVerse: string;
   selectedCount: string;
   bookIntroduction: string;
@@ -414,6 +416,8 @@ export const STR: Record<Locale, StringsShape> = {
     concUnsupported: "BibleQL has no concordance index for %s. Indexed: %l.",
     listen: "Listen to chapter",
     stop: "Stop",
+    listenIntro: "Listen to introduction",
+    listenStudyNote: "Listen to study note",
     listenVerse: "Listen to verse",
     selectedCount: "%n selected",
     bookIntroduction: "Book introduction",
@@ -705,6 +709,8 @@ export const STR: Record<Locale, StringsShape> = {
     concUnsupported: "BibleQL no tiene índice de concordancia para %s. Con índice: %l.",
     listen: "Escuchar capítulo",
     stop: "Detener",
+    listenIntro: "Escuchar introducción",
+    listenStudyNote: "Escuchar nota de estudio",
     listenVerse: "Escuchar versículo",
     selectedCount: "%n seleccionado(s)",
     bookIntroduction: "Introducción al libro",

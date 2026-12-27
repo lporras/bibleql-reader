@@ -43,7 +43,7 @@ test("opens the note for the selected translation in compare mode", async ({ pag
   await buttons.last().click();
   const note = page.getByRole("dialog");
   await expect(note).toContainText("Nota en español");
-  await note.getByRole("button").click();
+  await note.getByRole("button", { name: /^(Close|Cerrar)$/ }).click();
   await expect(buttons.last()).toBeFocused();
   await buttons.first().click();
   await expect(note).toContainText("Study text");

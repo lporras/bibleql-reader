@@ -269,7 +269,14 @@
     font-size: 0.875rem;
     font-weight: 600;
 
+    span {
+      margin-inline-end: auto;
+    }
+
     button {
+      flex-shrink: 0;
+      border-radius: 8px;
+
       display: grid;
       place-items: center;
       width: 40px;
@@ -278,6 +285,11 @@
       border: 0;
       color: var(--ink);
       cursor: pointer;
+
+      &:hover, &[aria-pressed="true"] {
+        background: var(--sel);
+        color: var(--accent-deep);
+      }
     }
   }
 }

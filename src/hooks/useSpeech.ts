@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useEffect, useRef, useState } from "react";
 import type { Locale } from "../data/strings";
 import { isSpeechSupported, speakQueue, stopSpeaking } from "../lib/speech";
 
@@ -7,10 +7,19 @@ export interface SpeakableVerse {
   text: string;
 }
 
+interface StudySpeech {
+  reading: boolean;
+  play: (paragraphs: string[]) => void;
+  stop: () => void;
+}
+
+export const StudySpeechContext = createContext<StudySpeech | null>(null);
+
 // Single source of truth for read-aloud: starting anything cancels the rest
 // (speechSynthesis has a single queue), the header button reflects `speaking`
 // and the verse being read is exposed as `activeVerse` for highlighting.
 export function useSpeech(locale: Locale): {
+  study: StudySpeech | null;
   speaking: boolean;
   activeVerse: number | null;
   supported: boolean;
@@ -25,6 +34,8 @@ export function useSpeech(locale: Locale): {
   // belongs to a newer one (e.g. verse tapped mid-chapter).
   const runId = useRef(0);
 
+  const studyRun = useRef<number | null>(null);
+
   const stop = useCallback(() => {
     runId.current += 1;
     stopSpeaking();
@@ -33,11 +44,12 @@ export function useSpeech(locale: Locale): {
   }, []);
 
   const speakItems = useCallback(
-    (verses: SpeakableVerse[]) => {
+    (verses: { n: number | null; text: string }[]) => {
       const items = verses.filter((v) => v.text.trim().length > 0);
       if (items.length === 0) return;
       const id = runId.current + 1;
       runId.current = id;
+      studyRun.current = items[0].n == null ? id : null;
       const isCurrent = (): boolean => runId.current === id;
       setSpeaking(true);
       setActiveVerse(items[0].n);
@@ -50,6 +62,7 @@ export function useSpeech(locale: Locale): {
           },
           onEnd: () => {
             if (isCurrent()) {
+              studyRun.current = null;
               setSpeaking(false);
               setActiveVerse(null);
             }
@@ -58,6 +71,15 @@ export function useSpeech(locale: Locale): {
       );
     },
     [locale]
+  );
+
+  const stopStudy = useCallback(() => {
+    if (studyRun.current === runId.current) stop();
+  }, [stop]);
+
+  const speakStudy = useCallback(
+    (paragraphs: string[]) => speakItems(paragraphs.map((text) => ({ n: null, text }))),
+    [speakItems]
   );
 
   const speakChapter = useCallback((verses: SpeakableVerse[]) => speakItems(verses), [speakItems]);
@@ -75,5 +97,6 @@ export function useSpeech(locale: Locale): {
 
   useEffect(() => () => stopSpeaking(), []);
 
-  return { speaking, activeVerse, supported, speakChapter, speakVerse, stop };
+  const study = supported ? { reading: speaking && activeVerse == null, play: speakStudy, stop: stopStudy } : null;
+  return { study, speaking, activeVerse, supported, speakChapter, speakVerse, stop };
 }

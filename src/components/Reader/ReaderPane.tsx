@@ -7,7 +7,7 @@ import { useOfflineInstalled } from "../../queries/useOfflineInstalled";
 import { useInstallation } from "../../queries/useInstallation";
 import { useStudyTrail } from "../../hooks/useStudyTrail";
 import { useFocusVerse } from "../../hooks/useFocusVerse";
-import { useSpeech } from "../../hooks/useSpeech";
+import { StudySpeechContext, useSpeech } from "../../hooks/useSpeech";
 import { useVerseSelection } from "../../hooks/useVerseSelection";
 import { useAddToStudy } from "../../hooks/useAddToStudy";
 import { bookLabel, stepChapter } from "../../lib/refs";
@@ -124,6 +124,7 @@ export function ReaderPane({ compareEff, nav }: ReaderPaneProps): JSX.Element {
   // One utterance is queued per verse so the verse being read can be
   // highlighted as the voice moves down the chapter.
   const {
+    study,
     speaking,
     activeVerse,
     supported: speechSupported,
@@ -314,32 +315,34 @@ export function ReaderPane({ compareEff, nav }: ReaderPaneProps): JSX.Element {
         </div>
       )}
 
-      <div ref={scrollRef} className={styles.scrollArea}>
-        <div className={styles.columns}>
-          <ReaderColumn
-            column={colA}
-            introduction={introduction("a", introA)}
-            marking={marking}
-            onSpeakVerse={speakVerse}
-            speakLabel={t.listenVerse}
-            speakingVerse={activeVerse}
-            isSelected={verseSelection.isSelected}
-            onToggleSelect={verseSelection.toggle}
-            selectLabel={t.createImage}
-          />
-          {compareEff && (
+      <StudySpeechContext.Provider value={study}>
+        <div ref={scrollRef} className={styles.scrollArea}>
+          <div className={styles.columns}>
             <ReaderColumn
-              column={colB}
-              introduction={introduction("b", introB)}
+              column={colA}
+              introduction={introduction("a", introA)}
               marking={marking}
-              bordered
               onSpeakVerse={speakVerse}
               speakLabel={t.listenVerse}
               speakingVerse={activeVerse}
+              isSelected={verseSelection.isSelected}
+              onToggleSelect={verseSelection.toggle}
+              selectLabel={t.createImage}
             />
-          )}
+            {compareEff && (
+              <ReaderColumn
+                column={colB}
+                introduction={introduction("b", introB)}
+                marking={marking}
+                bordered
+                onSpeakVerse={speakVerse}
+                speakLabel={t.listenVerse}
+                speakingVerse={activeVerse}
+              />
+            )}
+          </div>
         </div>
-      </div>
+      </StudySpeechContext.Provider>
 
       {noteTarget && (
         <NoteDialog
