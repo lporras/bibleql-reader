@@ -210,3 +210,41 @@ test.describe("Offline translations", () => {
     await expect(page.getByRole("button", { name: labelPattern("Download for offline", "Descargar para usar") })).toHaveCount(0);
   });
 });
+
+test("shows publisher material from a local passage", async ({ page }) => {
+  await launchApp(page, "#/read/JHN/3/ai", {
+    offline_list: [INSTALLED_WEB],
+    offline_passage: {
+      ...OFFLINE_JOHN_3,
+      introductionHtml: "<h2>About John</h2>" + "<p>Long introduction</p>".repeat(60) + "<p>Juan 4:5</p>",
+      verses: [{ ...OFFLINE_JOHN_3.verses[0], studyNoteHtml: "<p>Local note</p><p>Juan 4:5</p>" }]
+    }
+  });
+  const intro = page.getByRole("button", { name: /Book introduction|Introducción al libro/ });
+  await intro.click();
+  await expect(page.getByRole("dialog")).toContainText("About John");
+  const panel = page.getByRole("dialog");
+  await expect(panel).toBeInViewport({ ratio: 1 });
+  expect(await panel.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(intro).toBeFocused();
+  const button = page.locator('p[data-verse] button[aria-haspopup="dialog"]');
+  await button.click();
+  await expect(page.getByText("Local note")).toBeVisible();
+  await page.context().setOffline(true);
+  await page.getByRole("link", { name: "Juan 4:5" }).click();
+  await expect(page).toHaveURL(/#\/read\/JHN\/4\/ai\?from=5&to=5$/);
+  await expect.poll(async () =>
+    (await tauriCalls(page)).some((call) => call.cmd === "offline_passage" && call.args.chapter === 4)
+  ).toBe(true);
+  await page.getByRole("button", { name: /^(Back to|Volver a) .* 3:16$/ }).click();
+  await expect(page).toHaveURL(/#\/read\/JHN\/3\/ai\?from=16&to=16$/);
+  await expect(page.locator('p[data-verse="16"]')).toHaveAttribute("data-hl", "on");
+
+  await intro.click();
+  const citation = panel.getByRole("link", { name: "Juan 4:5" });
+  await citation.click();
+  await page.getByRole("button", { name: /^(Back to|Volver a) .* (John|Juan)$/ }).click();
+  await expect(citation).toBeFocused();
+  await expect(citation).toBeInViewport();
+});

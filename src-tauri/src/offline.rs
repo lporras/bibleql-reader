@@ -85,7 +85,9 @@ pub struct InstallProgress {
 }
 
 #[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Verse {
+    study_note_html: Option<String>,
     verse: i64,
     text: String,
 }
@@ -93,6 +95,7 @@ pub struct Verse {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PassageResult {
+    introduction_html: Option<String>,
     reference: String,
     translation_name: String,
     translation_note: String,
@@ -348,18 +351,38 @@ fn query_passage(conn: &Connection, book_code: &str, chapter: i64) -> rusqlite::
     let translation_note = meta.get("license_note").cloned().unwrap_or_default();
     let Some((book_id, book_name)) = book else {
         return Ok(PassageResult {
+            introduction_html: None,
             reference: format!("{book_code} {chapter}"),
             translation_name,
             translation_note,
             verses: vec![],
         });
     };
-    let mut stmt =
-        conn.prepare_cached("SELECT verse, text FROM verses WHERE book_id = ?1 AND chapter = ?2 ORDER BY verse")?;
+    // Study tables are optional in v1 packages.
+    let has_table = |name: &str| {
+        conn.query_row("SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name=?1)",
+                       [name], |row| row.get::<_, bool>(0))
+    };
+    let introduction_html = if has_table("book_introductions")? {
+        conn.query_row("SELECT introduction_html FROM book_introductions WHERE book_id=?1",
+                       [book_id], |row| row.get(0)).optional()?
+    } else {
+        None
+    };
+    let sql = if has_table("verse_study_notes")? {
+        "SELECT v.verse, v.text, n.study_note_html FROM verses v
+         LEFT JOIN verse_study_notes n ON n.verse_id = v.id
+         WHERE v.book_id = ?1 AND v.chapter = ?2 ORDER BY v.verse"
+    } else {
+        "SELECT verse, text, NULL FROM verses WHERE book_id = ?1 AND chapter = ?2 ORDER BY verse"
+    };
+    let mut stmt = conn.prepare_cached(sql)?;
     let verses = stmt
-        .query_map(params![book_id, chapter], |r| Ok(Verse { verse: r.get(0)?, text: r.get(1)? }))?
+        .query_map(params![book_id, chapter], |r| {
+            Ok(Verse { verse: r.get(0)?, text: r.get(1)?, study_note_html: r.get(2)? })
+        })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
-    Ok(PassageResult { reference: format!("{book_name} {chapter}"), translation_name, translation_note, verses })
+    Ok(PassageResult { introduction_html, reference: format!("{book_name} {chapter}"), translation_name, translation_note, verses })
 }
 
 fn query_search(conn: &Connection, input: &str, limit: i64) -> rusqlite::Result<Vec<SearchHit>> {
@@ -692,6 +715,22 @@ mod tests {
         assert_eq!(fts_query("NEAR(a b)").as_deref(), Some("\"NEAR\" \"a\" \"b\""));
         assert_eq!(fts_query("-dios* \"amor\"").as_deref(), Some("\"dios\" \"amor\""));
         assert_eq!(fts_query("  ?! "), None);
+    }
+
+    #[test]
+    fn optional_study_tables_preserve_unannotated_verses() {
+        let conn = fixture();
+        conn.execute_batch(
+            "CREATE TABLE book_introductions(book_id INTEGER PRIMARY KEY, introduction_html TEXT);
+             INSERT INTO book_introductions VALUES (43, '<p>Juan</p>');
+             CREATE TABLE verse_study_notes(verse_id INTEGER PRIMARY KEY, study_note_html TEXT);
+             INSERT INTO verse_study_notes VALUES (4, '<p>Nota</p>');",
+        ).unwrap();
+        let p = query_passage(&conn, "JHN", 3).unwrap();
+        assert_eq!(p.introduction_html.as_deref(), Some("<p>Juan</p>"));
+        assert_eq!(p.verses.len(), 2);
+        assert!(p.verses[0].study_note_html.is_none());
+        assert_eq!(p.verses[1].study_note_html.as_deref(), Some("<p>Nota</p>"));
     }
 
     #[test]

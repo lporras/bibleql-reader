@@ -1,3 +1,6 @@
+import { useAppState } from "../../state/AppStateContext";
+import { STR } from "../../data/strings";
+import { StudyPopover } from "./StudyPopover";
 import { useEffect, useLayoutEffect, useRef, useState, type JSX, type KeyboardEvent, type MouseEvent } from "react";
 import type { ColumnVerse } from "./ReaderColumn";
 import { VerseActions } from "./VerseActions";
@@ -22,6 +25,7 @@ export interface VerseMarking {
 
 interface VerseListProps {
   verses: ColumnVerse[];
+  introduction?: JSX.Element;
   marking?: VerseMarking;
   onSpeakVerse?: (n: number, text: string) => void;
   speakLabel?: string;
@@ -51,6 +55,7 @@ function scrollParent(el: HTMLElement): HTMLElement | null {
 
 export function VerseList({
   verses,
+  introduction,
   marking,
   onSpeakVerse,
   speakLabel,
@@ -59,6 +64,7 @@ export function VerseList({
   onToggleSelect,
   selectLabel
 }: VerseListProps): JSX.Element {
+  const t = STR[useAppState().state.locale];
   const wrapRef = useRef<HTMLDivElement>(null);
   const [anchor, setAnchor] = useState<Anchor | null>(null);
   const selected = isSelected ? verses.filter((v) => isSelected(v.n)).map((v) => v.n) : [];
@@ -144,6 +150,7 @@ export function VerseList({
 
   return (
     <div ref={wrapRef} className={styles.wrap}>
+      {introduction}
       {verses.map((v) => {
         const verseSelected = isSelected?.(v.n) ?? false;
         const mark = marking?.marks.get(v.n);
@@ -199,6 +206,15 @@ export function VerseList({
               >
                 <SpeakIcon size={12} />
               </button>
+            )}
+            {v.studyNoteHtml?.trim() && (
+              <StudyPopover
+                key={v.studyNoteHtml}
+                verse={v.n}
+                label={`${t.studyNote} · ${v.n}`}
+                closeLabel={t.close}
+                html={v.studyNoteHtml}
+              />
             )}
           </p>
         );

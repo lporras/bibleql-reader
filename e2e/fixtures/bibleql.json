@@ -24,7 +24,59 @@
       "offlinePackage": null
     }
   ],
+  "introductions": {
+    "eng-web": [{ "bookId": "GEN", "introductionHtml": "<h2>About Genesis</h2><p>Juan 1:1–3,14</p><ul><li>Génesis 1:1–2:3: creación</li><li>Génesis 5–9: genealogías</li></ul>" }]
+  },
   "passages": {
+    "spa-rv1909|Génesis 1": {
+      "reference": "Génesis 1",
+      "translationName": "Reina Valera 1909",
+      "translationNote": "Public Domain",
+      "verses": [{ "verse": 1, "text": "En el principio", "studyNoteHtml": "<p>Nota en español</p>" }]
+    },
+    "eng-web|Deuteronomy 3": {
+      "reference": "Deuteronomy 3",
+      "translationName": "World English Bible",
+      "translationNote": "Public Domain",
+      "verses": [
+        { "verse": 17, "text": "Before" },
+        { "verse": 18, "text": "First" },
+        { "verse": 19, "text": "Middle", "studyNoteHtml": "<p>Juan 3:16</p>" },
+        { "verse": 20, "text": "Last" }
+      ]
+    },
+    "eng-web|Genesis 2": {
+      "reference": "Genesis 2",
+      "translationName": "World English Bible",
+      "translationNote": "Public Domain",
+      "verses": [
+        { "verse": 1, "text": "First" },
+        { "verse": 2, "text": "Second" },
+        { "verse": 3, "text": "Last" },
+        { "verse": 4, "text": "Outside" }
+      ]
+    },
+    "eng-web|Genesis 5": {
+      "reference": "Genesis 5",
+      "translationName": "World English Bible",
+      "translationNote": "Public Domain",
+      "verses": [{ "verse": 1, "text": "Genealogy" }]
+    },
+    "eng-web|Genesis 1": {
+      "reference": "Genesis 1",
+      "translationName": "World English Bible",
+      "translationNote": "Public Domain",
+      "verses": [
+        { "verse": 1, "text": "In the beginning", "studyNoteHtml": "<p onclick='alert(1)'><strong>Study text</strong> Deuteronomio 3:18–20 contiene el acuerdo. Juan 1:1–3,14: la creación.<img src='bad'></p>" },
+        { "verse": 2, "text": "The earth", "studyNoteHtml": null }
+      ]
+    },
+    "eng-web|John 1": {
+      "reference": "John 1",
+      "translationName": "World English Bible",
+      "translationNote": "Public Domain",
+      "verses": [{ "verse": 1, "text": "Beginning" }, { "verse": 14, "text": "The Word" }]
+    },
     "eng-web|John 3": {
       "reference": "John 3",
       "translationName": "World English Bible",

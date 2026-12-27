@@ -2,11 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState, type JSX } from "rea
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useAppState } from "../../state/AppStateContext";
 import { chapterMarks, useAnnotations } from "../../state/AnnotationsContext";
-import { usePassage } from "../../queries/usePassage";
+import { useIntroduction, usePassage } from "../../queries/usePassage";
 import { useOfflineInstalled } from "../../queries/useOfflineInstalled";
 import { useInstallation } from "../../queries/useInstallation";
+import { useStudyTrail } from "../../hooks/useStudyTrail";
 import { useFocusVerse } from "../../hooks/useFocusVerse";
-import { useSpeech } from "../../hooks/useSpeech";
+import { StudySpeechContext, useSpeech } from "../../hooks/useSpeech";
 import { useVerseSelection } from "../../hooks/useVerseSelection";
 import { useAddToStudy } from "../../hooks/useAddToStudy";
 import { bookLabel, stepChapter } from "../../lib/refs";
@@ -16,6 +17,7 @@ import { copyText } from "../../lib/clipboard";
 import { STR } from "../../data/strings";
 import { SAMPLE } from "../../data/sample";
 import { ChevronRightIcon, NextIcon, PrevIcon, SpeakIcon, StopIcon } from "../icons";
+import { StudyPopover } from "./StudyPopover";
 import { ReaderColumn, type ColumnView } from "./ReaderColumn";
 import { NoteDialog } from "./NoteDialog";
 import type { VerseMarking } from "./VerseList";
@@ -34,9 +36,15 @@ export function ReaderPane({ compareEff, nav }: ReaderPaneProps): JSX.Element {
   const navigate = useNavigate();
   const { bookId = "PSA", chapter: chapterParam, panel = "ai" } = useParams();
   const chapter = Number(chapterParam) || 1;
+  const { trail, restoreIntro, returnToChapter, key } = useStudyTrail();
+  const origin = trail.at(-1);
   const [searchParams] = useSearchParams();
-  const fromVerse = searchParams.get("from") ? Number(searchParams.get("from")) : null;
-  const toVerse = searchParams.get("to") ? Number(searchParams.get("to")) : fromVerse;
+  const startChapter = Number(searchParams.get("startChapter")) || chapter;
+  const endChapter = Number(searchParams.get("endChapter")) || chapter;
+  const first = Number(searchParams.get("from")) || null;
+  const last = Number(searchParams.get("to")) || first;
+  const fromVerse = first && chapter > startChapter ? 1 : first;
+  const toVerse = last && chapter < endChapter ? Infinity : last;
   // A downloaded translation reads locally, so it needs no BibleQL token.
   // Until this installation has one, remote columns show a spinner (first
   // launch, registering) or, if registering failed, the bundled sample.
@@ -49,6 +57,9 @@ export function ReaderPane({ compareEff, nav }: ReaderPaneProps): JSX.Element {
 
   const passageA = usePassage("a", state.transA, bookId, chapter);
   const passageB = usePassage("b", state.transB, bookId, chapter, state.compare);
+
+  const introA = useIntroduction(state.transA, bookId, passageA);
+  const introB = useIntroduction(state.transB, bookId, passageB);
 
   const colA: ColumnView = useMemo(() => {
     if (noKey) {
@@ -63,6 +74,7 @@ export function ReaderPane({ compareEff, nav }: ReaderPaneProps): JSX.Element {
     const verses = (passageA.data?.verses ?? []).map((v) => ({
       n: v.verse,
       text: v.text,
+      studyNoteHtml: v.studyNoteHtml,
       hl:
         fromVerse !== null && v.verse >= fromVerse && v.verse <= (toVerse ?? fromVerse)
           ? ("on" as const)
@@ -84,6 +96,7 @@ export function ReaderPane({ compareEff, nav }: ReaderPaneProps): JSX.Element {
     const verses = (passageB.data?.verses ?? []).map((v) => ({
       n: v.verse,
       text: v.text,
+      studyNoteHtml: v.studyNoteHtml,
       hl:
         fromVerse !== null && v.verse >= fromVerse && v.verse <= (toVerse ?? fromVerse)
           ? ("on" as const)
@@ -100,12 +113,18 @@ export function ReaderPane({ compareEff, nav }: ReaderPaneProps): JSX.Element {
 
   const scrollRef = useRef<HTMLDivElement>(null);
   useFocusVerse(scrollRef, fromVerse, passageA.dataUpdatedAt);
+  useEffect(() => {
+    if ((returnToChapter || origin || startChapter !== endChapter) && fromVerse == null) {
+      scrollRef.current?.scrollTo({ top: 0, behavior: "instant" });
+    }
+  }, [key, returnToChapter, origin, fromVerse, startChapter, endChapter]);
 
   // Read-aloud via the OS voices (Web Speech API — no keys, works offline
   // with the sample chapter).
   // One utterance is queued per verse so the verse being read can be
   // highlighted as the voice moves down the chapter.
   const {
+    study,
     speaking,
     activeVerse,
     supported: speechSupported,
@@ -128,7 +147,12 @@ export function ReaderPane({ compareEff, nav }: ReaderPaneProps): JSX.Element {
   function goStep(dir: 1 | -1): void {
     const next = stepChapter(bookId, chapter, dir);
     if (!next) return;
-    navigate(`/read/${next.bookId}/${next.chapter}/${panel}`);
+    const path = `/read/${next.bookId}/${next.chapter}/${panel}`;
+    if (next.bookId === bookId && next.chapter >= startChapter && next.chapter <= endChapter) {
+      navigate({ pathname: path, search: searchParams.toString() }, { state: { studyTrail: trail } });
+    } else {
+      navigate(path);
+    }
   }
 
   // Multi-verse selection for "Create Image" — scoped to column A, since a
@@ -197,6 +221,33 @@ export function ReaderPane({ compareEff, nav }: ReaderPaneProps): JSX.Element {
     ? ""
     : (passageA.data?.translationName ?? "") + (passageA.data?.translationNote ? ` · ${passageA.data.translationNote}` : "");
 
+  function introduction(column: "a" | "b", html?: string | null) {
+    if (!html?.trim()) return;
+    return (
+      <StudyPopover
+        key={key}
+        column={column}
+        restoreLink={restoreIntro?.column === column ? restoreIntro.linkIndex : undefined}
+        label={t.bookIntroduction}
+        closeLabel={t.close}
+        html={html}
+      />
+    );
+  }
+
+  function returnToSource(reopenIntroduction = false) {
+    if (!origin) return;
+    const path = `/read/${origin.bookId}/${origin.chapter}/${panel}`;
+    const studyTrail = trail.slice(0, -1);
+    if ("verse" in origin) {
+      navigate(`${path}?from=${origin.verse}&to=${origin.verse}`, { replace: true, state: { studyTrail } });
+    } else if (reopenIntroduction) {
+      navigate(path, { replace: true, state: { studyTrail, restoreIntro: origin } });
+    } else {
+      navigate(path + (origin.search ?? ""), { replace: true, state: { studyTrail, returnToChapter: true } });
+    }
+  }
+
   return (
     <div className={styles.pane}>
       <div className={styles.header}>
@@ -248,30 +299,50 @@ export function ReaderPane({ compareEff, nav }: ReaderPaneProps): JSX.Element {
         </div>
       </div>
 
-      <div ref={scrollRef} className={styles.scrollArea}>
-        <div className={styles.columns}>
-          <ReaderColumn
-            column={colA}
-            marking={marking}
-            onSpeakVerse={speakVerse}
-            speakLabel={t.listenVerse}
-            speakingVerse={activeVerse}
-            isSelected={verseSelection.isSelected}
-            onToggleSelect={verseSelection.toggle}
-            selectLabel={t.createImage}
-          />
-          {compareEff && (
+      {origin && (
+        <div className={styles.returnActions}>
+          <button type="button" className={styles.returnToVerse} onClick={() => returnToSource()}>
+            <PrevIcon aria-hidden="true" />
+            {fillTemplate(t.returnToVerse, {
+              ref: `${bookLabel(origin.bookId, state.locale)} ${origin.chapter}${"verse" in origin ? `:${origin.verse}` : ""}`
+            })}
+          </button>
+          {!("verse" in origin) && (
+            <button type="button" className={styles.returnToVerse} onClick={() => returnToSource(true)}>
+              {fillTemplate(t.returnToIntro, { book: bookLabel(origin.bookId, state.locale) })}
+            </button>
+          )}
+        </div>
+      )}
+
+      <StudySpeechContext.Provider value={study}>
+        <div ref={scrollRef} className={styles.scrollArea}>
+          <div className={styles.columns}>
             <ReaderColumn
-              column={colB}
+              column={colA}
+              introduction={introduction("a", introA)}
               marking={marking}
-              bordered
               onSpeakVerse={speakVerse}
               speakLabel={t.listenVerse}
               speakingVerse={activeVerse}
+              isSelected={verseSelection.isSelected}
+              onToggleSelect={verseSelection.toggle}
+              selectLabel={t.createImage}
             />
-          )}
+            {compareEff && (
+              <ReaderColumn
+                column={colB}
+                introduction={introduction("b", introB)}
+                marking={marking}
+                bordered
+                onSpeakVerse={speakVerse}
+                speakLabel={t.listenVerse}
+                speakingVerse={activeVerse}
+              />
+            )}
+          </div>
         </div>
-      </div>
+      </StudySpeechContext.Provider>
 
       {noteTarget && (
         <NoteDialog

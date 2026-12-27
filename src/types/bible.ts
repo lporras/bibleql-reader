@@ -6,11 +6,13 @@ export interface Book {
 }
 
 export interface Verse {
+  studyNoteHtml?: string | null;
   verse: number;
   text: string;
 }
 
 export interface PassageResult {
+  introductionHtml?: string | null;
   reference: string;
   translationName: string;
   translationNote: string;

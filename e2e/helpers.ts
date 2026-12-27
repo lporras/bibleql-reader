@@ -72,6 +72,7 @@ async function installTauriStub(page: Page, responses: TauriResponses = {}): Pro
 export type TauriResponses = Record<string, unknown>;
 
 interface BibleQLFixture {
+  introductions: Record<string, unknown[]>;
   translations: unknown[];
   passages: Record<string, unknown>;
 }
@@ -135,6 +136,8 @@ async function mockBibleQL(page: Page): Promise<void> {
       return route.fulfill({ json: { data: { backgroundImages: BACKGROUND_IMAGES } } });
     } else if (query.includes("trackImageDownload")) {
       return route.fulfill({ json: { data: { trackImageDownload: { queued: true } } } });
+    } else if (query.includes("bibleIndex(")) {
+      return route.fulfill({ json: { data: { bibleIndex: BIBLEQL.introductions[variables.t] ?? [] } } });
     } else if (query.includes("passage(")) {
       const passage = BIBLEQL.passages[`${variables.t}|${variables.r}`];
       if (passage) return route.fulfill({ json: { data: { passage } } });

@@ -116,3 +116,31 @@
   gap: 0;
   min-height: 100%;
 }
+
+.returnActions {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 4px 12px;
+}
+
+.returnToVerse {
+  @include bare-button;
+  @include focus-ring;
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  color: var(--accent-deep);
+  font-size: 0.875rem;
+  font-weight: 600;
+
+  &:hover {
+    background: var(--sel);
+  }
+
+  @media (pointer: coarse) {
+    min-height: $touch-target;
+  }
+}

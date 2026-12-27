@@ -4,6 +4,7 @@ import { VerseList, type VerseMarking } from "./VerseList";
 import styles from "./ReaderColumn.module.scss";
 
 export interface ColumnVerse {
+  studyNoteHtml?: string | null;
   n: number;
   text: string;
   hl: "on" | "off";
@@ -19,6 +20,7 @@ export interface ColumnView {
 
 interface ReaderColumnProps {
   column: ColumnView;
+  introduction?: JSX.Element;
   marking?: VerseMarking;
   bordered?: boolean;
   onSpeakVerse?: (n: number, text: string) => void;
@@ -31,6 +33,7 @@ interface ReaderColumnProps {
 
 export function ReaderColumn({
   column,
+  introduction,
   marking,
   bordered = false,
   onSpeakVerse,
@@ -50,6 +53,7 @@ export function ReaderColumn({
       )}
       {column.notice && <div className={styles.notice}>{column.notice}</div>}
       <VerseList
+        introduction={introduction}
         verses={column.verses}
         marking={marking}
         onSpeakVerse={onSpeakVerse}
