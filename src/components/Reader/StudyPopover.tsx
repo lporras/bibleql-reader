@@ -6,13 +6,14 @@ import { StudyContent } from "./StudyContent";
 import styles from "./VerseList.module.scss";
 
 interface Props {
-  introduction?: boolean;
+  verse?: number;
   label: string;
   closeLabel: string;
   html: string;
 }
 
-export function StudyPopover({ introduction = false, label, closeLabel, html }: Props) {
+export function StudyPopover({ verse, label, closeLabel, html }: Props) {
+  const introduction = verse == null;
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -106,7 +107,7 @@ export function StudyPopover({ introduction = false, label, closeLabel, html }: 
             {label}
             <button type="button" onClick={close} aria-label={closeLabel}><CloseIcon /></button>
           </header>
-          <StudyContent html={html} onFollow={close} />
+          <StudyContent verse={verse} html={html} onFollow={close} />
         </div>,
         document.body
       )}

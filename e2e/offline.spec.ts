@@ -237,4 +237,7 @@ test("shows publisher material from a local passage", async ({ page }) => {
   await expect.poll(async () =>
     (await tauriCalls(page)).some((call) => call.cmd === "offline_passage" && call.args.chapter === 4)
   ).toBe(true);
+  await page.getByRole("button", { name: /^(Back to|Volver a) .* 3:16$/ }).click();
+  await expect(page).toHaveURL(/#\/read\/JHN\/3\/ai\?from=16&to=16$/);
+  await expect(page.locator('p[data-verse="16"]')).toHaveAttribute("data-hl", "on");
 });

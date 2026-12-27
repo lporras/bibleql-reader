@@ -152,7 +152,6 @@ export function VerseList({
     <div ref={wrapRef} className={styles.wrap}>
       {introductionHtml?.trim() && (
         <StudyPopover
-          introduction
           key={introductionHtml}
           label={t.bookIntroduction}
           closeLabel={t.close}
@@ -218,6 +217,7 @@ export function VerseList({
             {v.studyNoteHtml?.trim() && (
               <StudyPopover
                 key={v.studyNoteHtml}
+                verse={v.n}
                 label={`${t.studyNote} · ${v.n}`}
                 closeLabel={t.close}
                 html={v.studyNoteHtml}

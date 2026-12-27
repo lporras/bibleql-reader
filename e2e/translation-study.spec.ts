@@ -57,4 +57,17 @@ test("follows a study reference in the current translation and highlights the wh
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.locator('p[data-hl="on"]')).toHaveCount(3);
   await expect(page.locator('p[data-verse="17"]')).toHaveAttribute("data-hl", "off");
+
+  // The note belongs to verse 19, even though the highlighted range starts at 18.
+  await page.locator('p[data-verse="19"] button[aria-haspopup="dialog"]').click();
+  await page.getByRole("link", { name: "Juan 3:16" }).click();
+  await expect(page).toHaveURL(/#\/read\/JHN\/3\/ai\?from=16&to=16$/);
+  await page.getByRole("button", { name: /^(Back to|Volver a) .* 3:19$/ }).click();
+  await expect(page).toHaveURL(/#\/read\/DEU\/3\/ai\?from=19&to=19$/);
+  await expect(page.locator('p[data-verse="19"]')).toHaveAttribute("data-hl", "on");
+  const back = page.getByRole("button", { name: /^(Back to|Volver a) .* 1:1$/ });
+  await back.click();
+  await expect(page).toHaveURL(/#\/read\/GEN\/1\/ai\?from=1&to=1$/);
+  await expect(page.locator('p[data-verse="1"]')).toHaveAttribute("data-hl", "on");
+  await expect(back).toHaveCount(0);
 });

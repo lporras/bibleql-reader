@@ -41,7 +41,7 @@
       "verses": [
         { "verse": 17, "text": "Before" },
         { "verse": 18, "text": "First" },
-        { "verse": 19, "text": "Middle" },
+        { "verse": 19, "text": "Middle", "studyNoteHtml": "<p>Juan 3:16</p>" },
         { "verse": 20, "text": "Last" }
       ]
     },

@@ -5,6 +5,7 @@ import { chapterMarks, useAnnotations } from "../../state/AnnotationsContext";
 import { useIntroduction, usePassage } from "../../queries/usePassage";
 import { useOfflineInstalled } from "../../queries/useOfflineInstalled";
 import { useInstallation } from "../../queries/useInstallation";
+import { useStudyTrail } from "../../hooks/useStudyTrail";
 import { useFocusVerse } from "../../hooks/useFocusVerse";
 import { useSpeech } from "../../hooks/useSpeech";
 import { useVerseSelection } from "../../hooks/useVerseSelection";
@@ -34,6 +35,8 @@ export function ReaderPane({ compareEff, nav }: ReaderPaneProps): JSX.Element {
   const navigate = useNavigate();
   const { bookId = "PSA", chapter: chapterParam, panel = "ai" } = useParams();
   const chapter = Number(chapterParam) || 1;
+  const trail = useStudyTrail();
+  const origin = trail.at(-1);
   const [searchParams] = useSearchParams();
   const fromVerse = searchParams.get("from") ? Number(searchParams.get("from")) : null;
   const toVerse = searchParams.get("to") ? Number(searchParams.get("to")) : fromVerse;
@@ -252,6 +255,22 @@ export function ReaderPane({ compareEff, nav }: ReaderPaneProps): JSX.Element {
           </button>
         </div>
       </div>
+
+      {origin && (
+        <button
+          type="button"
+          className={styles.returnToVerse}
+          onClick={() => navigate(
+            `/read/${origin.bookId}/${origin.chapter}/${panel}?from=${origin.verse}&to=${origin.verse}`,
+            { replace: true, state: { studyTrail: trail.slice(0, -1) } }
+          )}
+        >
+          <PrevIcon aria-hidden="true" />
+          {fillTemplate(t.returnToVerse, {
+            ref: `${bookLabel(origin.bookId, state.locale)} ${origin.chapter}:${origin.verse}`
+          })}
+        </button>
+      )}
 
       <div ref={scrollRef} className={styles.scrollArea}>
         <div className={styles.columns}>
