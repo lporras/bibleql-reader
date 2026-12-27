@@ -71,3 +71,14 @@ test("follows a study reference in the current translation and highlights the wh
   await expect(page.locator('p[data-verse="1"]')).toHaveAttribute("data-hl", "on");
   await expect(back).toHaveCount(0);
 });
+
+test("opens a comma-separated verse independently and returns to the note's verse", async ({ page }) => {
+  await launchApp(page, "#/read/GEN/1/ai");
+  await page.locator('p[data-verse] button[aria-haspopup="dialog"]').click();
+  await expect(page.getByRole("link", { name: "Juan 1:1–3" })).toHaveAttribute("href", /JHN\/1\/ai\?from=1&to=3$/);
+  await page.getByRole("link", { name: "14", exact: true }).click();
+  await expect(page).toHaveURL(/#\/read\/JHN\/1\/ai\?from=14&to=14$/);
+  await expect(page.locator('p[data-hl="on"]')).toHaveAttribute("data-verse", "14");
+  await page.getByRole("button", { name: /^(Back to|Volver a) .* 1:1$/ }).click();
+  await expect(page).toHaveURL(/#\/read\/GEN\/1\/ai\?from=1&to=1$/);
+});

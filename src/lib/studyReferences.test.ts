@@ -13,3 +13,15 @@ test("finds full references in prose and keeps their original spelling", () => {
 test("skips invalid chapters, partial names, reversed and cross-chapter ranges", () => {
   expect([...studyReferences("Juan 22:1, En 3:4, SanJuan 1:2, Lucas 1:4–2, Juan 3:1–4:3")]).toEqual([]);
 });
+
+test("links comma-separated verses and ranges within the same chapter", () => {
+  const text = "Juan 1:1–3,14, 16–18: la creación. Juan 3:16, 2:4";
+  const refs = [...studyReferences(text)];
+  expect(refs.map(({ label, bookId, chapter, from, to }) => [label, bookId, chapter, from, to])).toEqual([
+    ["Juan 1:1–3", "JHN", 1, 1, 3],
+    ["14", "JHN", 1, 14, 14],
+    ["16–18", "JHN", 1, 16, 18],
+    ["Juan 3:16", "JHN", 3, 16, 16]
+  ]);
+  for (const ref of refs) expect(text.slice(ref.index, ref.index + ref.label.length)).toBe(ref.label);
+});
